@@ -49,7 +49,8 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ORE/CMakeLists.txt")
         _export(${ARGV})
     endmacro()
 
-    # QuantLib's AADC-patched types.hpp needs AADC headers
+    # Enable AADC patches in QuantLib (idouble as Real, ibool, curveId, etc.)
+    target_compile_definitions(ql_library PUBLIC AADC_QL)
     target_link_libraries(ql_library PUBLIC aadc)
 
     set(ORE_FOUND TRUE)
