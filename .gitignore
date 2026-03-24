@@ -1,0 +1,14 @@
+build/
+build_msvc/
+.cache/
+__pycache__/
+*.pyc
+*.so
+*.dll
+*.o
+*.a
+3rdparty/aadc-valuation-worker/3rdparty/aadc/
+3rdparty/aadc-valuation-worker/3rdparty/AADC-Demo/
+CMakeUserPresets.json
+.vscode/
+.idea/

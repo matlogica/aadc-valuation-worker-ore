@@ -1,0 +1,3 @@
+[submodule "3rdparty/aadc-valuation-worker"]
+	path = 3rdparty/aadc-valuation-worker
+	url = /opt/dimach/dev/LiveRiskGraph/migration/aadc-valuation-worker
