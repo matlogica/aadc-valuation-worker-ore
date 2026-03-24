@@ -1,3 +1,7 @@
 [submodule "3rdparty/aadc-valuation-worker"]
 	path = 3rdparty/aadc-valuation-worker
 	url = /opt/dimach/dev/LiveRiskGraph/migration/aadc-valuation-worker
+[submodule "3rdparty/ORE"]
+	path = 3rdparty/ORE
+	url = git@matlogica.com:POREAADC
+	branch = pore/323b2e4f0-aadc-level1

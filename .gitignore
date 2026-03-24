@@ -9,6 +9,7 @@ __pycache__/
 *.a
 3rdparty/aadc-valuation-worker/3rdparty/aadc/
 3rdparty/aadc-valuation-worker/3rdparty/AADC-Demo/
+3rdparty/ORE/
 CMakeUserPresets.json
 .vscode/
 .idea/
