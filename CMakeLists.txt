@@ -23,67 +23,46 @@ set(BUILD_VALUATION_TESTS OFF CACHE BOOL "" FORCE)
 set(BUILD_VALUATION_PYTHON OFF CACHE BOOL "" FORCE)
 add_subdirectory(3rdparty/aadc-valuation-worker)
 
-# ─── QuantLib ────────────────────────────────────────────────────────────────
-# Build QuantLib from 3rdparty/ORE (which contains QuantLib source)
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ORE/CMakeLists.txt")
-    # Disable QuantLib extras we don't need
-    set(QL_BUILD_BENCHMARK OFF CACHE BOOL "" FORCE)
-    set(QL_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
-    set(QL_BUILD_TEST_SUITE OFF CACHE BOOL "" FORCE)
-    set(QL_INSTALL_BENCHMARK OFF CACHE BOOL "" FORCE)
-    set(QL_INSTALL_EXAMPLES OFF CACHE BOOL "" FORCE)
-    set(QL_INSTALL_TEST_SUITE OFF CACHE BOOL "" FORCE)
-    set(QL_INSTALL_LIBRARY OFF CACHE BOOL "" FORCE)
-    set(QL_INSTALL_HEADERS OFF CACHE BOOL "" FORCE)
-    set(QL_INSTALL_CMAKE OFF CACHE BOOL "" FORCE)
-    # Override install() and export() to no-op while building QuantLib as subdirectory
-    # (QuantLib's install/export targets reference our aadc IMPORTED target which breaks)
-    macro(install)
-    endmacro()
-    macro(export)
-    endmacro()
-    add_subdirectory(3rdparty/ORE EXCLUDE_FROM_ALL)
-    # Restore real commands
-    macro(install)
-        _install(${ARGV})
-    endmacro()
-    macro(export)
-        _export(${ARGV})
-    endmacro()
-    # QuantLib's AADC-patched types.hpp needs AADC headers
-    target_link_libraries(ql_library PUBLIC aadc)
-    set(QUANTLIB_FOUND TRUE)
-    message(STATUS "QuantLib: building from 3rdparty/ORE")
-else()
-    set(QUANTLIB_FOUND FALSE)
-    message(STATUS "QuantLib: NOT FOUND (3rdparty/ORE not present)")
-endif()
+# ─── ORE / QuantLib include paths ───────────────────────────────────────────
+# ORE repo layout (no CMake - header/source trees):
+#   3rdparty/ORE/QuantLib/ql/        → <ql/...>
+#   3rdparty/ORE/QuantExt/qle/       → <qle/...>
+#   3rdparty/ORE/OREData/ored/       → <ored/...>
+#   3rdparty/ORE/OREAnalytics/orea/  → <orea/...>
+set(ORE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ORE)
 
-# ─── Include path mapping ───────────────────────────────────────────────────
-# ORE source files use these include patterns:
-#   <orea/aadc/X.hpp>              → src/X.hpp
-#   <orea/aadc/core/Y.hpp>         → core headers from aadc_valuation_core
-#   <ql/...>                        → QuantLib headers
-#   <ored/...> and <orea/...>      → ORE headers (not yet available)
-#
-# We create symlink-like include structure via include directories:
-#   src/ is mapped so that <orea/aadc/X.hpp> resolves
-#   core/ is mapped so that <orea/aadc/core/Y.hpp> resolves
+if(EXISTS "${ORE_ROOT}/QuantLib/ql")
+    set(ORE_FOUND TRUE)
+    message(STATUS "ORE: found at ${ORE_ROOT}")
+
+    # Boost (required by QuantLib)
+    find_package(Boost REQUIRED)
+
+    # ORE include interface library
+    add_library(ore_includes INTERFACE)
+    target_include_directories(ore_includes INTERFACE
+        ${ORE_ROOT}/QuantLib        # for <ql/...>
+        ${ORE_ROOT}/QuantExt        # for <qle/...>
+        ${ORE_ROOT}/OREData         # for <ored/...>
+        ${ORE_ROOT}/OREAnalytics    # for <orea/...>
+    )
+    target_link_libraries(ore_includes INTERFACE Boost::boost aadc)
+else()
+    set(ORE_FOUND FALSE)
+    message(STATUS "ORE: NOT FOUND (3rdparty/ORE not populated)")
+endif()
 
 # ─── Include path mapping for <orea/aadc/...> style includes ────────────────
 # ORE source files use #include <orea/aadc/X.hpp> and <orea/aadc/core/Y.hpp>
-# Create symlink structure in build dir to resolve these:
-#   build/include/orea/aadc/       -> src/ files
-#   build/include/orea/aadc/core/  -> valuation-worker core/ headers
-file(MAKE_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/include/orea)
-
-# Symlink: include/orea/aadc -> src/ (so <orea/aadc/OREConfig.hpp> finds src/OREConfig.hpp)
-file(CREATE_LINK
-    ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_BINARY_DIR}/include/orea/aadc
-    SYMBOLIC)
-
-# Symlink: src/core -> valuation-worker core/ (so <orea/aadc/core/AADCPricingWorkerT.hpp> works)
+# Our src/ files ARE the orea/aadc/ files. Create symlinks:
+#   OREAnalytics/orea/aadc -> src/     (so <orea/aadc/OREConfig.hpp> resolves)
+#   src/core -> valuation-worker core/ (so <orea/aadc/core/AADCPricingWorkerT.hpp> works)
+if(NOT EXISTS "${ORE_ROOT}/OREAnalytics/orea/aadc")
+    file(CREATE_LINK
+        ${CMAKE_CURRENT_SOURCE_DIR}/src
+        ${ORE_ROOT}/OREAnalytics/orea/aadc
+        SYMBOLIC)
+endif()
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/src/core")
     file(CREATE_LINK
         ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/aadc-valuation-worker/core
@@ -101,14 +80,13 @@ add_library(aadc_valuation_ore STATIC
 
 target_include_directories(aadc_valuation_ore PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    ${CMAKE_CURRENT_BINARY_DIR}/include    # for <orea/aadc/...> resolution
 )
 
 target_link_libraries(aadc_valuation_ore PUBLIC aadc_valuation_core)
 target_compile_options(aadc_valuation_ore PRIVATE ${AADC_AVX2_FLAG})
 
-if(QUANTLIB_FOUND)
-    target_link_libraries(aadc_valuation_ore PUBLIC ql_library)
+if(ORE_FOUND)
+    target_link_libraries(aadc_valuation_ore PUBLIC ore_includes)
 endif()
 
 # ─── Tests ───────────────────────────────────────────────────────────────────
@@ -135,7 +113,7 @@ message(STATUS "")
 message(STATUS "AADC Valuation Worker ORE Configuration:")
 message(STATUS "  Version:      ${PROJECT_VERSION}")
 message(STATUS "  C++ Standard: ${CMAKE_CXX_STANDARD}")
-message(STATUS "  QuantLib:     ${QUANTLIB_FOUND}")
+message(STATUS "  ORE:          ${ORE_FOUND}")
 message(STATUS "  Build Tests:  ${BUILD_ORE_TESTS}")
 message(STATUS "  Build Python: ${BUILD_ORE_PYTHON}")
 message(STATUS "")
