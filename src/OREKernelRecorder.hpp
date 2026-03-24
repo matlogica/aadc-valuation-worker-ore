@@ -9,7 +9,8 @@
 #pragma once
 
 #include <orea/aadc/AADCT0Kernel.hpp>
-#include <orea/aadc/OREPortfolioParser.hpp>
+#include "OREPortfolioParser.hpp"
+#include "AADCScenarioSimMarket.hpp"
 
 #include <ored/portfolio/portfolio.hpp>
 
@@ -61,6 +62,11 @@ public:
 
         //! Whether to print warnings from AADC registry
         bool printWarnings = true;
+
+        bool just_price = false;
+
+        //! Record through ScenarioSimMarket for ORE-compatible bucket sensitivities
+        bool useSimMarket = false;
     };
 
     // ═══════════════════════════════════════════════════════════════════
@@ -90,11 +96,15 @@ public:
 
     //! Record kernel from an OREPortfolioParser
     /*!
-     * \param parser Portfolio parser (must have called build())
+     * Builds the portfolio (if not already built) inside the recording session,
+     * so that engine construction (LGM calibration, discount curve access, etc.)
+     * is captured in the AADC graph.
+     *
+     * \param parser Portfolio parser (build() will be called during recording if needed)
      * \return Recorded AADC kernel, or nullptr on failure
      */
     QuantLib::ext::shared_ptr<AADCT0LiveRiskKernel>
-    record(const OREPortfolioParser& parser);
+    record(OREPortfolioParser& parser);
 
     // ═══════════════════════════════════════════════════════════════════
     // Options
@@ -112,6 +122,15 @@ public:
     //! Set context string for logging
     void setContext(const std::string& context) { options_.context = context; }
 
+    //! Get the AADCScenarioSimMarket used during recording (only available after record() with useSimMarket=true)
+    const QuantLib::ext::shared_ptr<AADCScenarioSimMarket>& simMarket() const { return simMarket_; }
+
+    //! Get trade NPV currencies recorded during last record() call (tradeId → currency code)
+    const std::map<std::string, std::string>& tradeCurrencies() const { return tradeCurrencies_; }
+
+    //! Get FX rates used during recording for non-base-currency trades (tradeId → FX rate)
+    const std::map<std::string, double>& tradeFxRates() const { return tradeFxRates_; }
+
 private:
     //! Internal recording implementation
     QuantLib::ext::shared_ptr<AADCT0LiveRiskKernel>
@@ -122,6 +141,15 @@ private:
 
     //! Recording options
     Options options_;
+
+    //! AADCScenarioSimMarket used during recording (when useSimMarket=true)
+    QuantLib::ext::shared_ptr<AADCScenarioSimMarket> simMarket_;
+
+    //! Trade NPV currencies from last recording (tradeId → currency code)
+    std::map<std::string, std::string> tradeCurrencies_;
+
+    //! FX rates used during recording for non-base-currency trades (tradeId → FX rate)
+    std::map<std::string, double> tradeFxRates_;
 };
 
 } // namespace ore::analytics

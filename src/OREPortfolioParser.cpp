@@ -2,8 +2,8 @@
  * AADC Live Risk ORE Portfolio Parser - Implementation
  */
 
-#include <orea/aadc/OREPortfolioParser.hpp>
-#include <orea/aadc/OREConfig.hpp>
+#include "OREPortfolioParser.hpp"
+#include "OREConfig.hpp"
 
 #include <ored/utilities/xmlutils.hpp>
 
@@ -64,6 +64,16 @@ void OREPortfolioParser::build(const std::string& context) {
     // Build portfolio with engine factory
     portfolio_->build(config_->engineFactory(), context, true);
 
+    built_ = true;
+}
+
+void OREPortfolioParser::buildWithFactory(
+    const QuantLib::ext::shared_ptr<EngineFactory>& factory,
+    const std::string& context) {
+    QL_REQUIRE(portfolio_, context + ": no portfolio parsed");
+    QL_REQUIRE(factory, context + ": engine factory cannot be null");
+
+    portfolio_->build(factory, context, true);
     built_ = true;
 }
 

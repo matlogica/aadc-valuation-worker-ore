@@ -16,7 +16,8 @@
  FITNESS FOR A PARTICULAR PURPOSE. See the license for more details.
 */
 
-#include <orea/aadc/AADCPricingWorker.hpp>
+#include "AADCPricingWorker.hpp"
+#include <aadc/idouble.h>
 
 // ═══════════════════════════════════════════════════════════════════════════
 // AADCT0LiveRiskKernel method implementations (for template compatibility)
@@ -24,12 +25,14 @@
 
 void AADCT0LiveRiskKernel::setInputValue(size_t index, double value) {
     if (index < market_inputs.size()) {
-        ws->valp(market_inputs[index].second)[0] = value;
+        ws->val(market_inputs[index].second) = _mm256_set1_pd(value);
     }
 }
 
 std::vector<double> AADCT0LiveRiskKernel::runForward() const {
+    AADCDebugStart();
     kernel_runner->forward();
+    AADCDebugStop();
     std::vector<double> results;
     results.reserve(trade_outputs.size());
     for (size_t i = 0; i < trade_outputs.size(); ++i) {
@@ -38,4 +41,21 @@ std::vector<double> AADCT0LiveRiskKernel::runForward() const {
         results.push_back(npv * weight);
     }
     return results;
+}
+
+void AADCT0LiveRiskKernel::runReverse(const std::vector<double>& outputSeeds) {
+    kernel_runner->forward();
+    ws->resetDiff();
+    for (size_t i = 0; i < trade_outputs.size() && i < outputSeeds.size(); ++i) {
+        double weight = (i < trade_weights.size()) ? trade_weights[i] : 1.0;
+        ws->diff(trade_outputs[i].second)[0] = outputSeeds[i] * weight;
+    }
+    kernel_runner->reverse();
+}
+
+double AADCT0LiveRiskKernel::getSensitivity(size_t inputIndex) const {
+    if (inputIndex < market_inputs.size()) {
+        return ws->diff(market_inputs[inputIndex].second)[0];
+    }
+    return 0.0;
 }

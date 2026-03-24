@@ -16,7 +16,8 @@
  FITNESS FOR A PARTICULAR PURPOSE. See the license for more details.
 */
 
-#include <orea/aadc/OREConfig.hpp>
+#include "OREConfig.hpp"
+#include "AADCMarket.hpp"
 
 #include <ored/configuration/conventions.hpp>
 #include <ored/configuration/currencyconfig.hpp>
@@ -137,6 +138,29 @@ void OREConfig::fromOreXml(const std::string& oreXmlPath) {
         }
     }
 
+    // Parse Markets section for market configurations (pricing, calibration, etc.)
+    XMLNode* markets = XMLUtils::getChildNode(root, "Markets");
+    if (markets) {
+        std::string pricing = getParameter(markets, "pricing", "");
+        std::string lgmcal = getParameter(markets, "lgmcalibration", "");
+        std::string fxcal = getParameter(markets, "fxcalibration", "");
+        std::string eqcal = getParameter(markets, "eqcalibration", "");
+        if (!pricing.empty())
+            marketConfigurations_[ore::data::MarketContext::pricing] = pricing;
+        if (!lgmcal.empty())
+            marketConfigurations_[ore::data::MarketContext::irCalibration] = lgmcal;
+        if (!fxcal.empty())
+            marketConfigurations_[ore::data::MarketContext::fxCalibration] = fxcal;
+        if (!eqcal.empty())
+            marketConfigurations_[ore::data::MarketContext::eqCalibration] = eqcal;
+        if (!marketConfigurations_.empty()) {
+            std::cout << "OREConfig: Loaded market configurations:";
+            for (const auto& [ctx, cfg] : marketConfigurations_)
+                std::cout << " " << static_cast<int>(ctx) << "=" << cfg;
+            std::cout << std::endl;
+        }
+    }
+
     // Parse Analytics section for base currency
     XMLNode* analytics = XMLUtils::getChildNode(root, "Analytics");
     if (analytics) {
@@ -154,15 +178,32 @@ void OREConfig::fromOreXml(const std::string& oreXmlPath) {
         }
 
         // Check for sensitivity config
+        // Determine input base path for Analytics files (same as Setup section)
+        std::string analyticInputPath = "";
+        XMLNode* setupForAnalytics = XMLUtils::getChildNode(root, "Setup");
+        if (setupForAnalytics)
+            analyticInputPath = getParameter(setupForAnalytics, "inputPath", "");
+        boost::filesystem::path analyticBasePath = analyticInputPath.empty()
+            ? basePath : basePath / analyticInputPath;
+
         for (XMLNode* analytic = XMLUtils::getChildNode(analytics, "Analytic"); analytic;
              analytic = XMLUtils::getNextSibling(analytic, "Analytic")) {
             std::string type = XMLUtils::getAttribute(analytic, "type");
             if (type == "sensitivity") {
                 std::string sensiFile = getParameter(analytic, "sensitivityConfigFile", "");
                 if (!sensiFile.empty()) {
-                    boost::filesystem::path fullPath = basePath / sensiFile;
+                    boost::filesystem::path fullPath = analyticBasePath / sensiFile;
                     if (boost::filesystem::exists(fullPath)) {
                         loadSensitivityConfig(fullPath.string());
+                    }
+                }
+
+                // Load SimMarket parameters (simmarket.xml)
+                std::string simMarketFile = getParameter(analytic, "marketConfigFile", "");
+                if (!simMarketFile.empty()) {
+                    boost::filesystem::path smPath = analyticBasePath / simMarketFile;
+                    if (boost::filesystem::exists(smPath)) {
+                        loadSimMarketParams(smPath.string());
                     }
                 }
                 break;
@@ -235,6 +276,12 @@ void OREConfig::loadSensitivityConfigFromString(const std::string& xml) {
     std::cout << "OREConfig: Loaded sensitivity config from XML string" << std::endl;
 }
 
+void OREConfig::loadSimMarketParams(const std::string& xmlPath) {
+    simMarketParams_ = QuantLib::ext::make_shared<ScenarioSimMarketParameters>();
+    simMarketParams_->fromFile(xmlPath);
+    std::cout << "OREConfig: Loaded SimMarket params from " << xmlPath << std::endl;
+}
+
 void OREConfig::loadIborFallbackConfig(const std::string& xmlPath) {
     iborFallbackConfig_ = QuantLib::ext::make_shared<IborFallbackConfig>();
     iborFallbackConfig_->fromFile(xmlPath);
@@ -276,7 +323,7 @@ void OREConfig::loadMarketData(const std::string& marketDataPath, const std::str
     }
 
     loader_ = QuantLib::ext::make_shared<CSVLoader>(
-        marketDataFiles, fixingFiles, /*implyTodaysFixings=*/false);
+        marketDataFiles, fixingFiles, /*implyTodaysFixings=*/true);
 
     std::cout << "OREConfig: Loaded market data from " << marketDataPath;
     if (!fixingsPath.empty())
@@ -318,34 +365,39 @@ void OREConfig::build() {
         InstrumentConventions::instance().setConventions(conventions_);
     }
 
-    // Build TodaysMarket
+    // Wrap loader in AADCLoader for AADC input marking during lazy builds
+    aadcLoader_ = QuantLib::ext::make_shared<ore::data::AADCLoader>(loader_, asofDate_);
+
     IborFallbackConfig fallbackConfig = iborFallbackConfig_
         ? *iborFallbackConfig_
         : IborFallbackConfig::defaultConfig();
 
-    market_ = QuantLib::ext::make_shared<TodaysMarket>(
+    // Build TodaysMarket in lazy mode with quote linkage preserved.
+    // Curves/vols are NOT built here — they're built on-demand during recording,
+    // which allows AADCLoader to mark accessed quotes as AADC inputs.
+    auto todaysMarket = QuantLib::ext::make_shared<TodaysMarket>(
         asofDate_,
         todaysMarketParams_,
-        loader_,
+        aadcLoader_,
         curveConfigs_,
         /*continueOnError=*/true,
         /*loadFixings=*/true,
-        /*lazyBuild=*/false,
+        /*lazyBuild=*/true,
         refDataManager_,
-        /*preserveQuoteLinkage=*/false,
+        /*preserveQuoteLinkage=*/true,
         fallbackConfig);
 
-    std::cout << "OREConfig::build(): Built TodaysMarket for " << asofDate_ << std::endl;
+    // Wrap in AADCMarket to ensure curveId is set on yield curves
+    market_ = QuantLib::ext::make_shared<AADCMarket>(todaysMarket);
+
+    std::cout << "OREConfig::build(): Built TodaysMarket (lazy, AADCLoader) for " << asofDate_ << std::endl;
 
     // Build EngineFactory if pricing engine config is available
     if (pricingEngineData_) {
-        std::map<MarketContext, std::string> configurations;
-        // Use default configuration for all contexts
-
         engineFactory_ = QuantLib::ext::make_shared<EngineFactory>(
             pricingEngineData_,
             market_,
-            configurations,
+            marketConfigurations_,
             refDataManager_,
             fallbackConfig);
 
@@ -355,6 +407,39 @@ void OREConfig::build() {
     // Build risk IDs if sensitivity config is loaded
     if (sensitivityConfig_) {
         buildRiskIds();
+    }
+}
+
+void OREConfig::resetMarketForRecording() {
+    QL_REQUIRE(aadcLoader_, "OREConfig::resetMarketForRecording: must call build() first");
+
+    IborFallbackConfig fallbackConfig = iborFallbackConfig_
+        ? *iborFallbackConfig_
+        : IborFallbackConfig::defaultConfig();
+
+    // Create fresh TodaysMarket in lazy mode (cheap: only dep graph + fixings + FX quotes)
+    auto todaysMarket = QuantLib::ext::make_shared<TodaysMarket>(
+        asofDate_,
+        todaysMarketParams_,
+        aadcLoader_,
+        curveConfigs_,
+        /*continueOnError=*/true,
+        /*loadFixings=*/true,
+        /*lazyBuild=*/true,
+        refDataManager_,
+        /*preserveQuoteLinkage=*/true,
+        fallbackConfig);
+
+    market_ = QuantLib::ext::make_shared<AADCMarket>(todaysMarket);
+
+    // Rebuild EngineFactory with new market
+    if (pricingEngineData_) {
+        engineFactory_ = QuantLib::ext::make_shared<EngineFactory>(
+            pricingEngineData_,
+            market_,
+            marketConfigurations_,
+            refDataManager_,
+            fallbackConfig);
     }
 }
 

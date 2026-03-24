@@ -90,6 +90,14 @@ public:
      */
     void build(const std::string& context = "OREPortfolioParser::build");
 
+    //! Build all trades with an external engine factory
+    /*!
+     * Used when recording through ScenarioSimMarket — the factory is built
+     * with the SimMarket instead of the default TodaysMarket.
+     */
+    void buildWithFactory(const QuantLib::ext::shared_ptr<ore::data::EngineFactory>& factory,
+                          const std::string& context = "OREPortfolioParser::buildWithFactory");
+
     //! Check if portfolio has been built
     bool isBuilt() const { return built_; }
 

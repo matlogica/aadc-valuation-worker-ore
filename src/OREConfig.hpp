@@ -28,6 +28,7 @@
 #include <ored/configuration/conventions.hpp>
 #include <ored/configuration/curveconfigurations.hpp>
 #include <ored/configuration/iborfallbackconfig.hpp>
+#include <ored/marketdata/aadcloader.hpp>
 #include <ored/marketdata/loader.hpp>
 #include <ored/marketdata/todaysmarketparameters.hpp>
 #include <ored/marketdata/market.hpp>
@@ -35,6 +36,7 @@
 #include <ored/portfolio/enginefactory.hpp>
 #include <ored/portfolio/referencedata.hpp>
 #include <orea/scenario/sensitivityscenariodata.hpp>
+#include <orea/scenario/scenariosimmarketparameters.hpp>
 
 #include <map>
 #include <string>
@@ -186,6 +188,9 @@ public:
     //! Load sensitivity scenario data from XML string
     void loadSensitivityConfigFromString(const std::string& xml);
 
+    //! Load ScenarioSimMarket parameters from XML file (simmarket.xml)
+    void loadSimMarketParams(const std::string& xmlPath);
+
     //! Load IBOR fallback configuration from XML file
     void loadIborFallbackConfig(const std::string& xmlPath);
 
@@ -218,7 +223,19 @@ public:
     // ═══════════════════════════════════════════════════════════════════
 
     //! Build TodaysMarket and EngineFactory from loaded configs
+    /*!
+     * Creates TodaysMarket with lazyBuild=true and preserveQuoteLinkage=true,
+     * wrapped in AADCLoader for AADC input marking during recording.
+     */
     void build();
+
+    //! Reset market for a new AADC recording session
+    /*!
+     * Creates a fresh TodaysMarket in lazy mode (cheap — only dep graph + fixings).
+     * Call before each recording so that lazy builds happen inside recording,
+     * allowing AADCLoader to mark quotes as AADC inputs.
+     */
+    void resetMarketForRecording();
 
     //! Check if the market has been built
     bool isBuilt() const { return market_ != nullptr; }
@@ -232,7 +249,9 @@ public:
     const QuantLib::ext::shared_ptr<Conventions>& conventions() const { return conventions_; }
     const QuantLib::ext::shared_ptr<EngineData>& pricingEngineData() const { return pricingEngineData_; }
     const QuantLib::ext::shared_ptr<SensitivityScenarioData>& sensitivityConfig() const { return sensitivityConfig_; }
+    const QuantLib::ext::shared_ptr<ScenarioSimMarketParameters>& simMarketParams() const { return simMarketParams_; }
     const QuantLib::ext::shared_ptr<Loader>& loader() const { return loader_; }
+    const QuantLib::ext::shared_ptr<ore::data::AADCLoader>& aadcLoader() const { return aadcLoader_; }
     const QuantLib::ext::shared_ptr<ReferenceDataManager>& refDataManager() const { return refDataManager_; }
     const QuantLib::ext::shared_ptr<IborFallbackConfig>& iborFallbackConfig() const { return iborFallbackConfig_; }
 
@@ -241,6 +260,7 @@ public:
     // ═══════════════════════════════════════════════════════════════════
 
     const QuantLib::ext::shared_ptr<Market>& market() const { return market_; }
+    const std::map<ore::data::MarketContext, std::string>& marketConfigurations() const { return marketConfigurations_; }
     const QuantLib::ext::shared_ptr<EngineFactory>& engineFactory() const { return engineFactory_; }
     const QuantLib::Date& asOfDate() const { return asofDate_; }
     const std::string& baseCurrency() const { return baseCurrency_; }
@@ -334,6 +354,7 @@ private:
     QuantLib::ext::shared_ptr<Conventions> conventions_;
     QuantLib::ext::shared_ptr<EngineData> pricingEngineData_;
     QuantLib::ext::shared_ptr<SensitivityScenarioData> sensitivityConfig_;
+    QuantLib::ext::shared_ptr<ScenarioSimMarketParameters> simMarketParams_;
     QuantLib::ext::shared_ptr<Loader> loader_;
     QuantLib::ext::shared_ptr<ReferenceDataManager> refDataManager_;
     QuantLib::ext::shared_ptr<IborFallbackConfig> iborFallbackConfig_;
@@ -343,8 +364,10 @@ private:
     // ─────────────────────────────────────────────────────────────────
     QuantLib::ext::shared_ptr<Market> market_;
     QuantLib::ext::shared_ptr<EngineFactory> engineFactory_;
+    QuantLib::ext::shared_ptr<ore::data::AADCLoader> aadcLoader_;  // wraps loader_ for AADC input marking
     QuantLib::Date asofDate_;
     std::string baseCurrency_ = "USD";
+    std::map<ore::data::MarketContext, std::string> marketConfigurations_;  // e.g. pricing → "xois"
 
     // ─────────────────────────────────────────────────────────────────
     // ID Registries with auto-allocation

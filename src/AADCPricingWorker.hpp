@@ -22,11 +22,11 @@
 
 #pragma once
 
-#include <orea/aadc/core/AADCPricingWorkerT.hpp>
+#include <AADCPricingWorkerT.hpp>
 #include <orea/aadc/AADCT0Kernel.hpp>
-#include <orea/aadc/OREConfig.hpp>
-#include <orea/aadc/OREPortfolioParser.hpp>
-#include <orea/aadc/OREKernelRecorder.hpp>
+#include "OREConfig.hpp"
+#include "OREPortfolioParser.hpp"
+#include "OREKernelRecorder.hpp"
 
 namespace ore {
 namespace analytics {

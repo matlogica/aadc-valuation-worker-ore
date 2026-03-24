@@ -2,9 +2,10 @@
  * AADC Live Risk ORE Kernel Recorder - Implementation
  */
 
-#include <orea/aadc/OREKernelRecorder.hpp>
-#include <orea/aadc/OREConfig.hpp>
-#include <orea/aadc/core/AADCPricingWorkerT.hpp>
+#include "OREKernelRecorder.hpp"
+#include "OREConfig.hpp"
+#include "AADCMarket.hpp"
+#include <AADCPricingWorkerT.hpp>
 
 #include <aadc/computeblocks/KernelRunner.hpp>
 
@@ -40,10 +41,228 @@ OREKernelRecorder::record(const QuantLib::ext::shared_ptr<ore::data::Portfolio>&
 }
 
 QuantLib::ext::shared_ptr<AADCT0LiveRiskKernel>
-OREKernelRecorder::record(const OREPortfolioParser& parser) {
+OREKernelRecorder::record(OREPortfolioParser& parser) {
     QL_REQUIRE(parser.hasParsedPortfolio(), "OREKernelRecorder::record: no portfolio parsed");
-    QL_REQUIRE(parser.isBuilt(), "OREKernelRecorder::record: portfolio must be built first");
-    return recordImpl(parser.trades());
+
+    // Reset market for fresh lazy build inside recording.
+    // This creates a new TodaysMarket (cheap in lazy mode) so that curve/vol
+    // construction happens during recording, allowing AADCLoader to mark quotes.
+
+    config_->resetMarketForRecording();
+
+    auto res = QuantLib::ext::make_shared<AADCT0LiveRiskKernel>();
+    res->aadc_func = QuantLib::ext::make_shared<aadc::AADCFunctions<__m256d>>();
+
+    res->aadc_func->setOption(aadc::AADC_UseCompressedCode, 0);
+
+    res->aadc_func->startRecording();
+    AADCDebugStart();
+
+    auto& registry = AADCKernelInputOutputRegistryInstance();
+    registry.reset();
+    registry.task = AADCTaskIncrementalPricing;
+
+    // Market used for FX conversion during pricing
+    QuantLib::ext::shared_ptr<Market> pricingMarket = config_->market();
+    bool useSimMarketFx = false;
+
+    try {
+        QuantLib::ext::shared_ptr<AADCScenarioSimMarket> simMarket;
+
+        if (options_.useSimMarket) {
+            auto ssmParams = config_->simMarketParams();
+            QL_REQUIRE(ssmParams, options_.context << ": useSimMarket=true but simMarketParams not loaded");
+
+            IborFallbackConfig fallbackConfig = config_->iborFallbackConfig()
+                ? *config_->iborFallbackConfig() : IborFallbackConfig::defaultConfig();
+
+            // Build SimMarket INSIDE recording.
+            // This triggers TodaysMarket lazy curve build on tape.
+            // SimMarket wraps curves with SpreadedDiscountCurve (base=1.0 spreads).
+            // Must use pricing configuration (e.g. "xois") so SimMarket's base curves
+            // match what EngineFactory uses — otherwise EUR gets EUR-ESTER (default)
+            // instead of EUR-IN-USD (xois), causing ~0.9% NPV mismatch.
+            std::string simMarketConfig = Market::defaultConfiguration;
+            {
+                auto confIt = config_->marketConfigurations().find(ore::data::MarketContext::pricing);
+                if (confIt != config_->marketConfigurations().end())
+                    simMarketConfig = confIt->second;
+            }
+
+            if (options_.verbose)
+                std::cout << options_.context << ": Building ScenarioSimMarket inside recording"
+                          << " (config=" << simMarketConfig << ")..." << std::endl;
+
+            simMarket = QuantLib::ext::make_shared<AADCScenarioSimMarket>(
+                config_->market(),
+                ssmParams,
+                simMarketConfig,
+                *config_->curveConfigs(),
+                *config_->todaysMarketParams(),
+                /*continueOnError=*/false,
+                /*useSpreadedTermStructures=*/true,
+                /*cacheSimData=*/false,
+                /*allowPartialScenarios=*/false,
+                fallbackConfig);
+
+            // Mark all SimMarket spread quotes as AADC inputs.
+            // setValue(markedValue) triggers observer notification → curve cache invalidation.
+            // Next pricing call rebuilds interpolation with tracked values on tape.
+            size_t nSimInputs = 0;
+            for (const auto& [rfKey, quote] : simMarket->simData()) {
+                std::ostringstream oss;
+                oss << rfKey;
+                std::string name = oss.str();
+                Real val = quote->value();
+                val = aadcRegisterMarketInput(val, name, AADCInputQuote, 0.0);
+                quote->setValue(val);
+                nSimInputs++;
+            }
+
+            if (options_.verbose)
+                std::cout << options_.context << ": Marked " << nSimInputs
+                          << " SimMarket spread quotes as AADC inputs" << std::endl;
+
+            // Build EngineFactory with SimMarket for portfolio pricing
+            auto aadcSimMarket = QuantLib::ext::make_shared<AADCMarket>(simMarket);
+            auto simEngineFactory = QuantLib::ext::make_shared<EngineFactory>(
+                config_->pricingEngineData(),
+                aadcSimMarket,
+                config_->marketConfigurations(),
+                config_->refDataManager(),
+                fallbackConfig);
+
+            parser.buildWithFactory(simEngineFactory, options_.context);
+            simMarket_ = simMarket;
+            pricingMarket = simMarket;
+            useSimMarketFx = true;
+        } else {
+            // Default path: build trades with TodaysMarket engine factory
+            if (!parser.isBuilt()) {
+                parser.build(options_.context);
+            }
+        }
+
+        // Price all trades and mark NPVs as outputs
+        tradeCurrencies_.clear();
+        tradeFxRates_.clear();
+        for (const auto& [tradeId, trade] : parser.trades()) {
+            if (!trade->instrument()) {
+                continue;
+            }
+
+            try {
+                Real npv = trade->instrument()->NPV();
+                // Convert to base currency if trade currency differs
+                std::string tradeCcy = trade->npvCurrency();
+                std::string baseCcy = config_->baseCurrency();
+                tradeCurrencies_[tradeId] = tradeCcy.empty() ? baseCcy : tradeCcy;
+                if (!tradeCcy.empty() && tradeCcy != baseCcy) {
+                    if (useSimMarketFx) {
+                        // SimMarket mode: use fxRateImpl() to bypass AADCQuote wrapping.
+                        // Market::fxRate() wraps in AADCQuote which calls markAsInput() and
+                        // severs the tape connection to SimMarket's DerivedQuote(spread * v),
+                        // making the FXSpot spread quote adjoint zero. fxRateImpl() returns
+                        // the FxRateQuote (spot adjusted for T+2 settlement) without AADCQuote
+                        // wrapping, matching ORE's NPVCalculator which also uses fxRate().
+                        auto fxQuote = pricingMarket->fxRateImpl(tradeCcy + baseCcy);
+                        tradeFxRates_[tradeId] = AAD_PASSIVE(fxQuote->value());
+                        npv = npv * fxQuote->value();
+                    } else {
+                        auto fxQuote = pricingMarket->fxRate(tradeCcy + baseCcy);
+                        tradeFxRates_[tradeId] = AAD_PASSIVE(fxQuote->value());
+                        npv = npv * fxQuote->value();
+                    }
+                }
+                auto outputRef = npv.markAsOutput();
+                registry.outputs.push_back({tradeId, outputRef});
+
+                if (options_.verbose) {
+                    std::cout << "  NPV(" << tradeId << ") = " << npv
+                              << " " << baseCcy << std::endl;
+                }
+            } catch (const std::exception& e) {
+                if (options_.verbose) {
+                    std::cout << "  NPV(" << tradeId << "): ERROR (" << e.what() << ")" << std::endl;
+                }
+            }
+        }
+
+    } catch (std::exception& e) {
+        std::cout << options_.context << " error: " << e.what() << std::endl;
+        AADCDebugStop();
+        res->aadc_func->stopRecording();
+        return nullptr;
+    }
+
+    AADCDebugStop();
+    res->aadc_func->stopRecording();
+
+    // Collect statistics
+    res->num_active_to_passive = res->aadc_func->getPassiveWarnings().size();
+
+    std::stringstream ss;
+    res->aadc_func->printPassiveExtractLocations(ss, options_.context.c_str());
+    res->active_to_passive_locs = ss.str();
+    if (options_.verbose) {
+        std::cout << res->active_to_passive_locs << std::endl;
+    }
+    ss.str("");
+    res->aadc_func->outOpStats(ss, options_.context.c_str());
+    res->ops_stats = ss.str();
+    ss.str("");
+    res->aadc_func->outStats(ss, options_.context.c_str());
+    res->rec_stats = ss.str();
+
+    // Collect inputs and outputs
+    res->market_inputs = registry.inputs;
+    res->recording_market_input_values = registry.input_values;
+    res->recording_market_input_times = registry.input_times;
+
+    // Convert AADCMarketInputType to aadc_liverisk::MarketInputType
+    res->recording_market_input_types.reserve(registry.input_types.size());
+    for (auto t : registry.input_types) {
+        res->recording_market_input_types.push_back(
+            static_cast<aadc_liverisk::MarketInputType>(static_cast<int>(t)));
+    }
+
+    // Verify all market input vectors have the same size
+    QL_REQUIRE(res->market_inputs.size() == res->recording_market_input_values.size() &&
+               res->market_inputs.size() == res->recording_market_input_times.size() &&
+               res->market_inputs.size() == res->recording_market_input_types.size(),
+               options_.context << ": market input vector size mismatch - "
+               << "inputs=" << res->market_inputs.size()
+               << " values=" << res->recording_market_input_values.size()
+               << " times=" << res->recording_market_input_times.size()
+               << " types=" << res->recording_market_input_types.size());
+
+    if (options_.verbose) {
+        std::cout << options_.context << ": " << res->market_inputs.size() << " market inputs" << std::endl;
+    }
+
+    res->trade_outputs = registry.outputs;
+
+    if (options_.verbose) {
+        std::cout << options_.context << ": " << res->trade_outputs.size() << " trade outputs" << std::endl;
+    }
+
+    // Print warnings
+    if (options_.printWarnings) {
+        for (const auto& w : registry.warnings) {
+            std::cout << "Warning: " << w << std::endl;
+        }
+    }
+
+    // Initialize weights
+    res->trade_weights.resize(res->trade_outputs.size(), 1.0);
+
+    // Build workspace and kernel runner
+    res->ws = res->aadc_func->createWorkSpace();
+    res->kernel_runner = QuantLib::ext::make_shared<aadc::KernelRunner>(res->aadc_func, res->ws);
+    res->kernel_runner->top_context.avx_use = aadc::ComputeBlockContext::AVXUse::SCALAR;
+    res->kernel_runner->top_context.use_prev_solution = true;
+
+    return res;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -57,7 +276,7 @@ OREKernelRecorder::recordImpl(
     auto res = QuantLib::ext::make_shared<AADCT0LiveRiskKernel>();
     res->aadc_func = QuantLib::ext::make_shared<aadc::AADCFunctions<__m256d>>();
 
-    res->aadc_func->setOption(aadc::AADC_MaxNumVariables, options_.maxNumVariables);
+    res->aadc_func->setOption(aadc::AADC_UseCompressedCode, 0);
 
     res->aadc_func->startRecording();
 
@@ -67,6 +286,8 @@ OREKernelRecorder::recordImpl(
 
     try {
         // Price all trades and mark NPVs as outputs
+        tradeCurrencies_.clear();
+        tradeFxRates_.clear();
         for (const auto& [tradeId, trade] : trades) {
             if (!trade->instrument()) {
                 continue;
@@ -74,11 +295,21 @@ OREKernelRecorder::recordImpl(
 
             try {
                 Real npv = trade->instrument()->NPV();
+                // Convert to base currency if trade currency differs
+                std::string tradeCcy = trade->npvCurrency();
+                std::string baseCcy = config_->baseCurrency();
+                tradeCurrencies_[tradeId] = tradeCcy.empty() ? baseCcy : tradeCcy;
+                if (!tradeCcy.empty() && tradeCcy != baseCcy) {
+                    auto fxQuote = config_->market()->fxRate(tradeCcy + baseCcy);
+                    tradeFxRates_[tradeId] = AAD_PASSIVE(fxQuote->value());
+                    npv = npv * fxQuote->value();
+                }
                 auto outputRef = npv.markAsOutput();
                 registry.outputs.push_back({tradeId, outputRef});
 
                 if (options_.verbose) {
-                    std::cout << "  NPV(" << tradeId << ") = " << npv << std::endl;
+                    std::cout << "  NPV(" << tradeId << ") = " << npv
+                              << " " << baseCcy << std::endl;
                 }
             } catch (const std::exception& e) {
                 if (options_.verbose) {
