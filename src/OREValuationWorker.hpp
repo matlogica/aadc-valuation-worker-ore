@@ -20,8 +20,7 @@ using OREPricingWorkerT = aadc_liverisk::AADCPricingWorkerT<
     OREConfig,
     OREPortfolioParser,
     OREKernelRecorder,
-    AADCT0LiveRiskKernel,
-    AADCMarketInputType
+    AADCT0LiveRiskKernel
 >;
 
 // ValuationWorker alias for Python bindings
