@@ -172,6 +172,11 @@ public:
         return inner_->conversionFactor(name, configuration);
     }
 
+    Handle<Quote> securityPrice(const string& name,
+                                const string& configuration = Market::defaultConfiguration) const override {
+        return inner_->securityPrice(name, configuration);
+    }
+
     Handle<QuantExt::CreditVolCurve> cdsVol(const string& name,
                                              const string& configuration = Market::defaultConfiguration) const override {
         return inner_->cdsVol(name, configuration);

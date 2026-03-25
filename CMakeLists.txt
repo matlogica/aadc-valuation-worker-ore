@@ -50,7 +50,7 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ORE/CMakeLists.txt")
     endmacro()
 
     # Enable AADC patches in QuantLib (idouble as Real, ibool, curveId, etc.)
-    target_compile_definitions(ql_library PUBLIC AADC_QL AADC_ALLOW_TO_PASSIVE_BOOL)
+    target_compile_definitions(ql_library PUBLIC AADC_QL AADC_ALLOW_TO_PASSIVE_BOOL QL_USE_STD_SHARED_PTR)
     target_compile_options(ql_library PUBLIC ${AADC_AVX2_FLAG})
     target_link_libraries(ql_library PUBLIC aadc)
     # AADC extensions (LevenbergMarquardt etc.) need Eigen
