@@ -182,7 +182,7 @@ BOOST_AUTO_TEST_CASE(testXvaCvaRecording) {
         false,  // useSpreadedTermStructure
         true,   // cacheSimData
         true,   // allowPartialScenarios
-        *config->iborFallbackConfig());
+        config->iborFallbackConfig());
 
     auto grid = sgd->getGrid();
     BOOST_TEST_MESSAGE("Simulation grid: " << grid->valuationDates().size() << " dates");
@@ -209,7 +209,7 @@ BOOST_AUTO_TEST_CASE(testXvaCvaRecording) {
 
     auto engineFactory = QuantLib::ext::make_shared<EngineFactory>(
         edCopy, simMarket, configurations,
-        config->refDataManager(), *config->iborFallbackConfig());
+        config->refDataManager(), config->iborFallbackConfig());
 
     portfolio->reset();
     portfolio->build(engineFactory, "xva-aadc");
@@ -219,6 +219,7 @@ BOOST_AUTO_TEST_CASE(testXvaCvaRecording) {
     auto cubeInterpreter = QuantLib::ext::make_shared<CubeInterpretation>(
         false,  // storeFlows
         sgd->withCloseOutLag(),
+        false,  // withExerciseValue
         grid);
     Size cubeDepth = cubeInterpreter->requiredNpvCubeDepth();
 
@@ -328,7 +329,7 @@ BOOST_AUTO_TEST_CASE(testXvaCvaRecording) {
     auto ws = aadc_func->createWorkSpace();
     auto kernel_runner = make_shared<aadc::KernelRunner>(aadc_func, ws);
     // Re-solve during forward so bumped inputs propagate through bootstrap solvers (CDS etc.)
-    kernel_runner->top_context.solver_risk_only = false;
+    // kernel_runner->top_context.solver_risk_only = false; // TODO: API removed in current AADC
     auto rng = SobolRsg(numDim, seed, SobolRsg::DirectionIntegers(sobolDir));
     sgd->samples() = numOriginalSamples;  // restore
     Size avxSize = mmSize<mmType>();
@@ -680,8 +681,9 @@ BOOST_AUTO_TEST_CASE(testXvaCvaFdValidation) {
         }
 
         // Build fresh TodaysMarket from raw loader (not AADCLoader)
-        IborFallbackConfig fallbackConfig = config->iborFallbackConfig()
-            ? *config->iborFallbackConfig() : IborFallbackConfig::defaultConfig();
+        auto fallbackConfig = config->iborFallbackConfig()
+            ? config->iborFallbackConfig()
+            : QuantLib::ext::make_shared<IborFallbackConfig>(IborFallbackConfig::defaultConfig());
 
         QuantLib::ext::shared_ptr<Market> todaysMarket = QuantLib::ext::make_shared<TodaysMarket>(
             config->asOfDate(), config->todaysMarketParams(), config->loader(),
@@ -724,13 +726,14 @@ BOOST_AUTO_TEST_CASE(testXvaCvaFdValidation) {
             edCopy, simMarket, cfgs,
             config->refDataManager(), fallbackConfig);
 
+
         auto pf = QuantLib::ext::make_shared<Portfolio>();
         pf->fromFile((inputDir / "portfolio_xva_poc.xml").string());
         pf->build(ef, "xva-fd");
 
         // Build cube
         auto cubeInterpreter = QuantLib::ext::make_shared<CubeInterpretation>(
-            false, sgd->withCloseOutLag(), grid);
+            false, sgd->withCloseOutLag(), false, grid);
         Size cubeDepth = cubeInterpreter->requiredNpvCubeDepth();
 
         auto cube = QuantLib::ext::make_shared<DoublePrecisionInMemoryCubeN>(
@@ -795,7 +798,7 @@ BOOST_AUTO_TEST_CASE(testXvaCvaFdValidation) {
     auto simMarket = QuantLib::ext::make_shared<ScenarioSimMarket>(
         market, simMarketParams, fixingManager, simConfig,
         *config->curveConfigs(), *config->todaysMarketParams(),
-        true, false, true, true, *config->iborFallbackConfig());
+        true, false, true, true, config->iborFallbackConfig());
 
     auto grid = sgd->getGrid();
     ScenarioGeneratorBuilder sgb(sgd);
@@ -816,14 +819,14 @@ BOOST_AUTO_TEST_CASE(testXvaCvaFdValidation) {
 
     auto ef = QuantLib::ext::make_shared<EngineFactory>(
         edCopy, simMarket, cfgs,
-        config->refDataManager(), *config->iborFallbackConfig());
+        config->refDataManager(), config->iborFallbackConfig());
 
     auto portfolio = QuantLib::ext::make_shared<Portfolio>();
     portfolio->fromFile((inputDir / "portfolio_xva_poc.xml").string());
     portfolio->build(ef, "xva-fd");
 
     auto cubeInterpreter = QuantLib::ext::make_shared<CubeInterpretation>(
-        false, sgd->withCloseOutLag(), grid);
+        false, sgd->withCloseOutLag(), false, grid);
     Size cubeDepth = cubeInterpreter->requiredNpvCubeDepth();
 
     auto cube = QuantLib::ext::make_shared<DoublePrecisionInMemoryCubeN>(

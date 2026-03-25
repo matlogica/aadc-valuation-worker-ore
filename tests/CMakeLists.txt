@@ -18,9 +18,8 @@ add_executable(aadc-valuation-ore-test-suite
     lgmrollback_extfunc_test.cpp
     mocklgmbuilder_test.cpp
     orelgmbuilder_test.cpp
-    # TODO: needs IborFallbackConfig shared_ptr + CubeInterpretation API update
-    # sensitivity_framework_test.cpp
-    # xva_aadc_test.cpp
+    sensitivity_framework_test.cpp
+    xva_aadc_test.cpp
 )
 
 target_link_libraries(aadc-valuation-ore-test-suite PRIVATE

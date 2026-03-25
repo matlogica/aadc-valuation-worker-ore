@@ -983,7 +983,7 @@ namespace {
             market, simMarketParams, simMarketConfig,
             *curveConfigs, *todaysMarketParams, true,
             sensiData->useSpreadedTermStructures(), false, true,
-            iborFallbackConfig ? *iborFallbackConfig : IborFallbackConfig::defaultConfig());
+            iborFallbackConfig ? iborFallbackConfig : QuantLib::ext::make_shared<IborFallbackConfig>(IborFallbackConfig::defaultConfig()));
         BOOST_TEST_MESSAGE("  ScenarioSimMarket built");
 
         auto factory = QuantLib::ext::make_shared<DeltaScenarioFactory>(simMarket->baseScenario());
