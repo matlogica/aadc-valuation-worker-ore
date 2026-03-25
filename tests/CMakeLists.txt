@@ -9,10 +9,18 @@ endif()
 find_package(Boost REQUIRED COMPONENTS unit_test_framework filesystem)
 
 # Boost.Test based ORE test suite
-# Each test file is a separate BOOST_AUTO_TEST_SUITE, linked via testsuite_ore.cpp runner
 add_executable(aadc-valuation-ore-test-suite
     testsuite_ore.cpp
     oreconfig.cpp
+    aadcpricingworker.cpp
+    aadcpricingworker_berms.cpp
+    discountbondprobe_test.cpp
+    lgmrollback_extfunc_test.cpp
+    mocklgmbuilder_test.cpp
+    orelgmbuilder_test.cpp
+    # TODO: needs IborFallbackConfig shared_ptr + CubeInterpretation API update
+    # sensitivity_framework_test.cpp
+    # xva_aadc_test.cpp
 )
 
 target_link_libraries(aadc-valuation-ore-test-suite PRIVATE
