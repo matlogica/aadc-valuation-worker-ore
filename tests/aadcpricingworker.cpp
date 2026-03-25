@@ -42,7 +42,7 @@ BOOST_AUTO_TEST_SUITE(AADCPricingWorkerTestSuite)
 namespace {
     boost::filesystem::path getSampleInputsDir() {
         boost::filesystem::path testPath(__FILE__);
-        return testPath.parent_path().parent_path().parent_path().parent_path().parent_path().parent_path() / "SampleInputs" / "SimpleFX";
+        return testPath.parent_path().parent_path() / "SimpleFX";
     }
 
     // Helper to set up and build OREConfig using ore.xml

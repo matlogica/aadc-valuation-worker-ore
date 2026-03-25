@@ -48,7 +48,7 @@ BOOST_AUTO_TEST_SUITE(ORELgmBuilderTestSuite)
 namespace {
     boost::filesystem::path getSampleInputsDir() {
         boost::filesystem::path testPath(__FILE__);
-        return testPath.parent_path().parent_path().parent_path().parent_path()
+        return testPath.parent_path().parent_path()
                / "T0Berms";
     }
 

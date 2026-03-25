@@ -27,13 +27,13 @@ namespace {
     string getTestDataPath() {
         // Navigate from test directory to Examples/Input
         boost::filesystem::path testPath(__FILE__);
-        boost::filesystem::path basePath = testPath.parent_path().parent_path().parent_path().parent_path() / "ore" / "Examples" / "Input";
+        boost::filesystem::path basePath = testPath.parent_path().parent_path() / "ore" / "Examples" / "Input";
         return basePath.string();
     }
 
     string getExample1Path() {
         boost::filesystem::path testPath(__FILE__);
-        boost::filesystem::path basePath = testPath.parent_path().parent_path().parent_path().parent_path() / "ore" / "Examples" / "Legacy" / "Example_1" / "Input";
+        boost::filesystem::path basePath = testPath.parent_path().parent_path() / "ore" / "Examples" / "Legacy" / "Example_1" / "Input";
         return basePath.string();
     }
 }
