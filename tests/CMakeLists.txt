@@ -20,6 +20,7 @@ add_executable(aadc-valuation-ore-test-suite
     orelgmbuilder_test.cpp
     sensitivity_framework_test.cpp
     xva_aadc_test.cpp
+    ql_lm_aadc_test.cpp
 )
 
 target_link_libraries(aadc-valuation-ore-test-suite PRIVATE
