@@ -708,7 +708,7 @@ struct SimpleSquareExtFunc : public aadc::ConstStateExtFunc {
     aadc::ExtFuncOutScalarParam out_z;
     bool is_any_random_, is_any_diff_;
 
-    mutable double fwd_y_;
+    mutable double fwd_y_[4] = {};
 
     SimpleSquareExtFunc(idouble& z, idouble& y)
         : in_y(y)
@@ -729,7 +729,7 @@ struct SimpleSquareExtFunc : public aadc::ConstStateExtFunc {
         for (int avxi = 0; avxi < this->numAVX(v); ++avxi) {
             aadc::ExtFuncInScalarParamValue yv;
             yv.setValue(in_y, v, avxi);
-            fwd_y_ = yv.val;
+            fwd_y_[avxi] = yv.val;
             aadc::ExtFuncOutScalarParamValue res;
             res.val = yv.val * yv.val;
             res.setValue(out_z, v, avxi);
@@ -741,7 +741,7 @@ struct SimpleSquareExtFunc : public aadc::ConstStateExtFunc {
         if (!is_any_diff_) return;
         for (int avxi = 0; avxi < this->numAVX(v, d); ++avxi) {
             double d_out = out_z.getDiff(d, avxi);
-            double dy = 2.0 * fwd_y_;  // dz/dy = 2*y
+            double dy = 2.0 * fwd_y_[avxi];  // dz/dy = 2*y
             in_y.addDiff(d, avxi, d_out * dy);
         }
     }
