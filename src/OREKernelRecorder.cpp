@@ -61,6 +61,7 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
     auto& registry = AADCKernelInputOutputRegistryInstance();
     registry.reset();
     registry.task = AADCTaskIncrementalPricing;
+    registry.aadc_kernel = res->aadc_func;
 
     // Market used for FX conversion during pricing
     QuantLib::ext::shared_ptr<Market> pricingMarket = config_->market();
