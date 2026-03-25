@@ -200,6 +200,12 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
     AADCDebugStop();
     res->aadc_func->stopRecording();
 
+    // Print block tree for diagnostics
+    if (options_.verbose) {
+        std::cout << options_.context << ": Block tree:" << std::endl;
+        aadc::printBlocks(res->aadc_func->getTopBlock());
+    }
+
     // Collect statistics
     res->num_active_to_passive = res->aadc_func->getPassiveWarnings().size();
 
