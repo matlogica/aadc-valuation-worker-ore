@@ -73,8 +73,9 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
             auto ssmParams = config_->simMarketParams();
             QL_REQUIRE(ssmParams, options_.context << ": useSimMarket=true but simMarketParams not loaded");
 
-            IborFallbackConfig fallbackConfig = config_->iborFallbackConfig()
-                ? *config_->iborFallbackConfig() : IborFallbackConfig::defaultConfig();
+            auto fallbackConfig = config_->iborFallbackConfig()
+                ? config_->iborFallbackConfig()
+                : QuantLib::ext::make_shared<IborFallbackConfig>(IborFallbackConfig::defaultConfig());
 
             // Build SimMarket INSIDE recording.
             // This triggers TodaysMarket lazy curve build on tape.

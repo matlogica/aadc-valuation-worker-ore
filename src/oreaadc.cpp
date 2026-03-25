@@ -387,7 +387,7 @@ recordSensitivityKernel(OREApp& oreApp, const std::string& simMarketFile, const 
         asof, todaysMarketParams, csvLoader, curveConfigs,
         /*continueOnError=*/true, /*loadFixings=*/true, /*lazyBuild=*/false,
         inputs->refDataManager(), /*preserveQuoteLinkage=*/false,
-        iborFallbackConfig ? *iborFallbackConfig : IborFallbackConfig::defaultConfig());
+        iborFallbackConfig ? iborFallbackConfig : QuantLib::ext::make_shared<IborFallbackConfig>(IborFallbackConfig::defaultConfig()));
 
     std::cout << "recordSensitivityKernel: Built TodaysMarket for " << asof << std::endl;
 
@@ -400,7 +400,7 @@ recordSensitivityKernel(OREApp& oreApp, const std::string& simMarketFile, const 
 
     auto engineFactory = QuantLib::ext::make_shared<EngineFactory>(
         engineData, market, std::map<MarketContext, string>(),
-        inputs->refDataManager(), inputs->iborFallbackConfig() ? *inputs->iborFallbackConfig() : IborFallbackConfig::defaultConfig());
+        inputs->refDataManager(), inputs->iborFallbackConfig() ? inputs->iborFallbackConfig() : QuantLib::ext::make_shared<IborFallbackConfig>(IborFallbackConfig::defaultConfig()));
 
     // 2. Load portfolio
     auto portfolio = inputs->portfolio();

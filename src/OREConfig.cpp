@@ -368,9 +368,9 @@ void OREConfig::build() {
     // Wrap loader in AADCLoader for AADC input marking during lazy builds
     aadcLoader_ = QuantLib::ext::make_shared<ore::data::AADCLoader>(loader_, asofDate_);
 
-    IborFallbackConfig fallbackConfig = iborFallbackConfig_
-        ? *iborFallbackConfig_
-        : IborFallbackConfig::defaultConfig();
+    auto fallbackConfig = iborFallbackConfig_
+        ? iborFallbackConfig_
+        : QuantLib::ext::make_shared<IborFallbackConfig>(IborFallbackConfig::defaultConfig());
 
     // Build TodaysMarket in lazy mode with quote linkage preserved.
     // Curves/vols are NOT built here — they're built on-demand during recording,
@@ -413,9 +413,9 @@ void OREConfig::build() {
 void OREConfig::resetMarketForRecording() {
     QL_REQUIRE(aadcLoader_, "OREConfig::resetMarketForRecording: must call build() first");
 
-    IborFallbackConfig fallbackConfig = iborFallbackConfig_
-        ? *iborFallbackConfig_
-        : IborFallbackConfig::defaultConfig();
+    auto fallbackConfig = iborFallbackConfig_
+        ? iborFallbackConfig_
+        : QuantLib::ext::make_shared<IborFallbackConfig>(IborFallbackConfig::defaultConfig());
 
     // Create fresh TodaysMarket in lazy mode (cheap: only dep graph + fixings + FX quotes)
     auto todaysMarket = QuantLib::ext::make_shared<TodaysMarket>(
