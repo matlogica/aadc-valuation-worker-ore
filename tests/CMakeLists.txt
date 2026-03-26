@@ -22,6 +22,7 @@ add_executable(aadc-valuation-ore-test-suite
     xva_aadc_test.cpp
     ql_lm_aadc_test.cpp
     ql_lm_propagation_test.cpp
+    volprobe_test.cpp
 )
 
 target_link_libraries(aadc-valuation-ore-test-suite PRIVATE

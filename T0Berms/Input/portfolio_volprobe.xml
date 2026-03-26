@@ -1,6 +1,5 @@
 <?xml version="1.0"?>
 <Portfolio>
-  <!-- SwaptionVolProbe portfolio for vol sensitivity validation -->
 
   <Trade id="VolProbe_USD_5Yx10Y">
     <TradeType>SwaptionVolProbe</TradeType>
@@ -10,7 +9,7 @@
     </Envelope>
     <SwaptionVolProbeData>
       <Currency>USD</Currency>
-      <SwapIndex>USD-CMS-30Y</SwapIndex>
+      <VolKey>USD-LIBOR-3M</VolKey>
       <OptionTenor>5Y</OptionTenor>
       <SwapTenor>10Y</SwapTenor>
       <Scale>1000000</Scale>
@@ -25,14 +24,13 @@
     </Envelope>
     <SwaptionVolProbeData>
       <Currency>EUR</Currency>
-      <SwapIndex>EUR-CMS-30Y</SwapIndex>
+      <VolKey>EUR</VolKey>
       <OptionTenor>3Y</OptionTenor>
       <SwapTenor>5Y</SwapTenor>
       <Scale>1000000</Scale>
     </SwaptionVolProbeData>
   </Trade>
 
-  <!-- Also include a DiscountBondProbe for comparison -->
   <Trade id="DBP_USD_1Y6M">
     <TradeType>DiscountBondProbe</TradeType>
     <Envelope>
@@ -43,9 +41,7 @@
       <Currency>USD</Currency>
       <CurveId>Yield/USD/USD-SOFR</CurveId>
       <Notional>1</Notional>
-      <Maturities>
-        <Maturity>2025-09-06</Maturity>
-      </Maturities>
+      <Maturities>2025-09-06</Maturities>
     </DiscountBondProbeData>
   </Trade>
 
