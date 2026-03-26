@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<Portfolio>
+  <!-- SwaptionVolProbe portfolio for vol sensitivity validation -->
+
+  <Trade id="VolProbe_USD_5Yx10Y">
+    <TradeType>SwaptionVolProbe</TradeType>
+    <Envelope>
+      <CounterParty>CPTY_C</CounterParty>
+      <NettingSetId>CPTY_C</NettingSetId>
+    </Envelope>
+    <SwaptionVolProbeData>
+      <Currency>USD</Currency>
+      <SwapIndex>USD-CMS-30Y</SwapIndex>
+      <OptionTenor>5Y</OptionTenor>
+      <SwapTenor>10Y</SwapTenor>
+      <Scale>1000000</Scale>
+    </SwaptionVolProbeData>
+  </Trade>
+
+  <Trade id="VolProbe_EUR_3Yx5Y">
+    <TradeType>SwaptionVolProbe</TradeType>
+    <Envelope>
+      <CounterParty>CPTY_C</CounterParty>
+      <NettingSetId>CPTY_C</NettingSetId>
+    </Envelope>
+    <SwaptionVolProbeData>
+      <Currency>EUR</Currency>
+      <SwapIndex>EUR-CMS-30Y</SwapIndex>
+      <OptionTenor>3Y</OptionTenor>
+      <SwapTenor>5Y</SwapTenor>
+      <Scale>1000000</Scale>
+    </SwaptionVolProbeData>
+  </Trade>
+
+  <!-- Also include a DiscountBondProbe for comparison -->
+  <Trade id="DBP_USD_1Y6M">
+    <TradeType>DiscountBondProbe</TradeType>
+    <Envelope>
+      <CounterParty>CPTY_C</CounterParty>
+      <NettingSetId>CPTY_C</NettingSetId>
+    </Envelope>
+    <DiscountBondProbeData>
+      <Currency>USD</Currency>
+      <CurveId>Yield/USD/USD-SOFR</CurveId>
+      <Notional>1</Notional>
+      <Maturities>
+        <Maturity>2025-09-06</Maturity>
+      </Maturities>
+    </DiscountBondProbeData>
+  </Trade>
+
+</Portfolio>
