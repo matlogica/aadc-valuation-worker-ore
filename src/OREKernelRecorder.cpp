@@ -168,11 +168,11 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
                         // the FxRateQuote (spot adjusted for T+2 settlement) without AADCQuote
                         // wrapping, matching ORE's NPVCalculator which also uses fxRate().
                         auto fxQuote = pricingMarket->fxRateImpl(tradeCcy + baseCcy);
-                        tradeFxRates_[tradeId] = AAD_PASSIVE_SAFE(fxQuote->value());
+                        tradeFxRates_[tradeId] = AAD_PASSIVE(fxQuote->value());
                         npv = npv * fxQuote->value();
                     } else {
                         auto fxQuote = pricingMarket->fxRate(tradeCcy + baseCcy);
-                        tradeFxRates_[tradeId] = AAD_PASSIVE_SAFE(fxQuote->value());
+                        tradeFxRates_[tradeId] = AAD_PASSIVE(fxQuote->value());
                         npv = npv * fxQuote->value();
                     }
                 }

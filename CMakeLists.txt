@@ -54,8 +54,14 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ORE/CMakeLists.txt")
     target_compile_options(ql_library PUBLIC ${AADC_AVX2_FLAG})
     target_link_libraries(ql_library PUBLIC aadc)
     # AADC extensions (LevenbergMarquardt etc.) need Eigen
-    if(EXISTS "${AADC_ROOT}/../3rdparty/Eigen")
-        target_include_directories(ql_library PUBLIC ${AADC_ROOT}/../3rdparty)
+    find_path(EIGEN_INCLUDE_DIR NAMES Eigen/Dense PATHS
+        ${AADC_ROOT}/../3rdparty
+        /usr/include/eigen3
+        /usr/local/include/eigen3
+    )
+    if(EIGEN_INCLUDE_DIR)
+        target_include_directories(ql_library SYSTEM PUBLIC ${EIGEN_INCLUDE_DIR})
+        message(STATUS "Eigen: ${EIGEN_INCLUDE_DIR}")
     endif()
 
     set(ORE_FOUND TRUE)
