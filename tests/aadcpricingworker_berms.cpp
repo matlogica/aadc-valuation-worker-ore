@@ -1,5 +1,5 @@
 /*
- * AADC Pricing Worker test with Bermudan Swaption portfolio (T0Berms)
+ * AADC Pricing Worker test with Bermudan Swaption portfolio
  */
 
 #include <boost/test/unit_test.hpp>
@@ -33,7 +33,7 @@ namespace {
     boost::filesystem::path getSampleInputsDir() {
         boost::filesystem::path testPath(__FILE__);
         return testPath.parent_path().parent_path()
-               / "T0Berms";
+               / "testdata" / "berms";
     }
 
     QuantLib::ext::shared_ptr<OREConfig> buildBermsConfig() {
@@ -70,13 +70,13 @@ namespace {
 }
 
 BOOST_AUTO_TEST_CASE(testBermsLoadAndPrice) {
-    BOOST_TEST_MESSAGE("Testing AADCPricingWorker with T0Berms portfolio...");
+    BOOST_TEST_MESSAGE("Testing AADCPricingWorker with Bermudan portfolio...");
 
     auto config = buildBermsConfig();
     string portfolioPath = getPortfolioPath();
 
     if (!config || !boost::filesystem::exists(portfolioPath)) {
-        BOOST_TEST_MESSAGE("Skipping test - T0Berms test data not found at "
+        BOOST_TEST_MESSAGE("Skipping test - test data not found at "
                            << getSampleInputsDir().string());
         return;
     }
@@ -214,7 +214,7 @@ BOOST_AUTO_TEST_CASE(testBermsFDValidation) {
     string portfolioPath = getPortfolioPath();
 
     if (!config || !boost::filesystem::exists(portfolioPath)) {
-        BOOST_TEST_MESSAGE("Skipping - T0Berms test data not found");
+        BOOST_TEST_MESSAGE("Skipping - test data not found");
         return;
     }
 
@@ -401,7 +401,7 @@ BOOST_AUTO_TEST_CASE(testBermsEndToEndFD) {
     string portfolioPath = getPortfolioPath();
 
     if (!config || !boost::filesystem::exists(portfolioPath)) {
-        BOOST_TEST_MESSAGE("Skipping - T0Berms test data not found");
+        BOOST_TEST_MESSAGE("Skipping - test data not found");
         return;
     }
 
@@ -693,7 +693,7 @@ BOOST_AUTO_TEST_CASE(testBermsExtFuncIntegration) {
     string portfolioPath = getPortfolioPath();
 
     if (!config || !boost::filesystem::exists(portfolioPath)) {
-        BOOST_TEST_MESSAGE("Skipping - T0Berms test data not found");
+        BOOST_TEST_MESSAGE("Skipping - test data not found");
         return;
     }
 
@@ -736,9 +736,8 @@ BOOST_AUTO_TEST_CASE(testBermsExtFuncIntegration) {
     // Phase 1: Baseline — record with ext func OFF
     // ═══════════════════════════════════════════════════════════════
     BOOST_TEST_MESSAGE("");
-    BOOST_TEST_MESSAGE("--- Phase 1: Baseline (useAADCExtFunc=false) ---");
+    BOOST_TEST_MESSAGE("--- Phase 1: Baseline ---");
 
-    QuantExt::LgmConvolutionSolver2::useAADCExtFunc = false;
 
     auto t_start = chrono::high_resolution_clock::now();
 
@@ -811,13 +810,12 @@ BOOST_AUTO_TEST_CASE(testBermsExtFuncIntegration) {
     // Phase 2: ExtFunc — record with ext func ON
     // ═══════════════════════════════════════════════════════════════
     BOOST_TEST_MESSAGE("");
-    BOOST_TEST_MESSAGE("--- Phase 2: ExtFunc (useAADCExtFunc=true) ---");
+    BOOST_TEST_MESSAGE("--- Phase 2: ExtFunc ---");
 
     // Need a fresh config for a second recording
     auto config2 = buildBermsConfig();
     BOOST_REQUIRE(config2);
 
-    QuantExt::LgmConvolutionSolver2::useAADCExtFunc = true;
 
     t_start = chrono::high_resolution_clock::now();
 
@@ -829,7 +827,6 @@ BOOST_AUTO_TEST_CASE(testBermsExtFuncIntegration) {
     auto t_ext_rec = chrono::high_resolution_clock::now();
     double extRecMs = chrono::duration<double, milli>(t_ext_rec - t_start).count();
 
-    QuantExt::LgmConvolutionSolver2::useAADCExtFunc = false; // restore
 
     BOOST_TEST_MESSAGE("  Loaded " << extTradeIds.size() << " trades, "
                        << extWorker.numKernels() << " kernel(s)");
@@ -1105,7 +1102,7 @@ BOOST_AUTO_TEST_CASE(testBermsOREvsAADSensi) {
     string portfolioPath = getPortfolioPath();
 
     if (!config || !boost::filesystem::exists(portfolioPath)) {
-        BOOST_TEST_MESSAGE("Skipping - T0Berms test data not found");
+        BOOST_TEST_MESSAGE("Skipping - test data not found");
         return;
     }
 

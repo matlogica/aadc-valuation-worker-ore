@@ -2,7 +2,7 @@
 #include <aadc/idouble.h>
 #include <aadc/aadc.h>
 #include <ql/AADCTask.hpp>
-#include <orea/aadc/core/AADCPricingWorkerT.hpp>
+#include <AADCPricingWorkerT.hpp>
 
 #include <ql/time/date.hpp>
 #include <ql/shared_ptr.hpp>
@@ -51,6 +51,12 @@ class AADCT0LiveRiskKernel {
 
         //! Run forward pass and return trade NPVs (for template compatibility)
         std::vector<double> runForward() const;
+
+        //! Run reverse (adjoint) pass with output seeds (for template compatibility)
+        void runReverse(const std::vector<double>& outputSeeds);
+
+        //! Get sensitivity of outputs w.r.t. a market input (after runReverse)
+        double getSensitivity(size_t inputIndex) const;
     };
 
 namespace ore {

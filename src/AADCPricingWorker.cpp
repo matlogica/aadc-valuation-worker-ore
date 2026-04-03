@@ -48,14 +48,14 @@ void AADCT0LiveRiskKernel::runReverse(const std::vector<double>& outputSeeds) {
     ws->resetDiff();
     for (size_t i = 0; i < trade_outputs.size() && i < outputSeeds.size(); ++i) {
         double weight = (i < trade_weights.size()) ? trade_weights[i] : 1.0;
-        ws->diff(trade_outputs[i].second)[0] = outputSeeds[i] * weight;
+        ws->diffp(trade_outputs[i].second)[0] = outputSeeds[i] * weight;
     }
     kernel_runner->reverse();
 }
 
 double AADCT0LiveRiskKernel::getSensitivity(size_t inputIndex) const {
     if (inputIndex < market_inputs.size()) {
-        return ws->diff(market_inputs[inputIndex].second)[0];
+        return ws->diffp(market_inputs[inputIndex].second)[0];
     }
     return 0.0;
 }

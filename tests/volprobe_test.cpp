@@ -31,7 +31,7 @@ namespace {
     boost::filesystem::path getSampleInputsDir() {
         boost::filesystem::path testPath(__FILE__);
         return testPath.parent_path().parent_path()
-               / "T0Berms";
+               / "testdata" / "berms";
     }
 
     QuantLib::ext::shared_ptr<OREConfig> buildConfig() {

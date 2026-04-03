@@ -8,7 +8,7 @@
 
 #pragma once
 
-#include <orea/aadc/AADCT0Kernel.hpp>
+#include "AADCT0Kernel.hpp"
 #include "OREPortfolioParser.hpp"
 #include "AADCScenarioSimMarket.hpp"
 

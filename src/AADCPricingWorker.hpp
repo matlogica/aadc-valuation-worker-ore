@@ -23,7 +23,7 @@
 #pragma once
 
 #include <AADCPricingWorkerT.hpp>
-#include <orea/aadc/AADCT0Kernel.hpp>
+#include "AADCT0Kernel.hpp"
 #include "OREConfig.hpp"
 #include "OREPortfolioParser.hpp"
 #include "OREKernelRecorder.hpp"

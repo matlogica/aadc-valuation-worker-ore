@@ -20,7 +20,7 @@
 #include <orea/app/oreapp.hpp>
 #include <orea/app/structuredanalyticserror.hpp>
 #include <orea/app/structuredanalyticswarning.hpp>
-#include <orea/aadc/AADCT0Kernel.hpp>
+#include "AADCT0Kernel.hpp"
 
 #include <ql/AADCTask.hpp>
 #include <ored/portfolio/portfolio.hpp>

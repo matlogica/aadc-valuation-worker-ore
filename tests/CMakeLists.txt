@@ -23,6 +23,9 @@ add_executable(aadc-valuation-ore-test-suite
     ql_lm_aadc_test.cpp
     ql_lm_propagation_test.cpp
     volprobe_test.cpp
+    lgm_single_alpha_test.cpp
+    lm_reverse_propagation_test.cpp
+    aadcbermudantest.cpp
 )
 
 target_link_libraries(aadc-valuation-ore-test-suite PRIVATE

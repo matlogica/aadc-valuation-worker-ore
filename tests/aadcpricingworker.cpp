@@ -38,11 +38,11 @@ using namespace aadc_liverisk;
 
 BOOST_AUTO_TEST_SUITE(AADCPricingWorkerTestSuite)
 
-// Test data path - SimpleFX sample inputs
+// Test data path - SimpleFX sample inputs (testdata/simplefx)
 namespace {
     boost::filesystem::path getSampleInputsDir() {
         boost::filesystem::path testPath(__FILE__);
-        return testPath.parent_path().parent_path() / "SimpleFX";
+        return testPath.parent_path().parent_path() / "testdata" / "simplefx";
     }
 
     // Helper to set up and build OREConfig using ore.xml

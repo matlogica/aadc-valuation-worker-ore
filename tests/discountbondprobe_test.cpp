@@ -40,7 +40,7 @@ namespace {
     boost::filesystem::path getSampleInputsDir() {
         boost::filesystem::path testPath(__FILE__);
         return testPath.parent_path().parent_path()
-               / "T0Berms";
+               / "testdata" / "berms";
     }
 
     QuantLib::ext::shared_ptr<OREConfig> buildConfig() {
@@ -242,7 +242,7 @@ BOOST_AUTO_TEST_CASE(testDiscountBondProbeValidation) {
 
     auto config = buildConfig();
     if (!config) {
-        BOOST_TEST_MESSAGE("Skipping test - T0Berms test data not found at "
+        BOOST_TEST_MESSAGE("Skipping test - test data not found at "
                            << getSampleInputsDir().string());
         return;
     }
@@ -499,7 +499,7 @@ BOOST_AUTO_TEST_CASE(testMultiProbeNameConsistency) {
 
     auto config = buildConfig();
     if (!config) {
-        BOOST_TEST_MESSAGE("Skipping test - T0Berms test data not found");
+        BOOST_TEST_MESSAGE("Skipping test - test data not found");
         return;
     }
 
@@ -740,7 +740,7 @@ BOOST_AUTO_TEST_CASE(testOREvsAADComparison) {
 
     auto config = buildConfig();
     if (!config) {
-        BOOST_TEST_MESSAGE("Skipping test - T0Berms test data not found");
+        BOOST_TEST_MESSAGE("Skipping test - test data not found");
         return;
     }
 
@@ -756,7 +756,7 @@ BOOST_AUTO_TEST_CASE(testOREvsAADComparison) {
 
     if (!boost::filesystem::exists(sensiCsvPath)) {
         BOOST_TEST_MESSAGE("Skipping test - ORE output not found at " << sensiCsvPath);
-        BOOST_TEST_MESSAGE("Run T0Berms/run_ore_analyses.sh first to generate ORE output.");
+        BOOST_TEST_MESSAGE("Run: python testdata/run_tests.py --ore-native <ore> first to generate ORE output.");
         return;
     }
 
@@ -918,7 +918,7 @@ BOOST_AUTO_TEST_CASE(testDFToOREBucketMapping) {
 
     auto config = buildConfig();
     if (!config) {
-        BOOST_TEST_MESSAGE("Skipping test - T0Berms test data not found");
+        BOOST_TEST_MESSAGE("Skipping test - test data not found");
         return;
     }
 
@@ -928,7 +928,7 @@ BOOST_AUTO_TEST_CASE(testDFToOREBucketMapping) {
     string sensiCsvPath = (oreOutputDir / "sensitivity.csv").string();
     if (!boost::filesystem::exists(sensiCsvPath)) {
         BOOST_TEST_MESSAGE("Skipping test - ORE output not found at " << sensiCsvPath);
-        BOOST_TEST_MESSAGE("Run T0Berms/run_ore_analyses.sh first.");
+        BOOST_TEST_MESSAGE("Run: python testdata/run_tests.py --ore-native <ore> first.");
         return;
     }
 
@@ -1173,7 +1173,7 @@ BOOST_AUTO_TEST_CASE(testMultiProbeOREBucketMapping) {
 
     auto config = buildConfig();
     if (!config) {
-        BOOST_TEST_MESSAGE("Skipping test - T0Berms test data not found");
+        BOOST_TEST_MESSAGE("Skipping test - test data not found");
         return;
     }
 
@@ -1182,7 +1182,7 @@ BOOST_AUTO_TEST_CASE(testMultiProbeOREBucketMapping) {
     string sensiCsvPath = (oreOutputDir / "sensitivity.csv").string();
     if (!boost::filesystem::exists(sensiCsvPath)) {
         BOOST_TEST_MESSAGE("Skipping test - ORE multi-probe output not found at " << sensiCsvPath);
-        BOOST_TEST_MESSAGE("Run T0Berms/run_ore_analyses.sh first.");
+        BOOST_TEST_MESSAGE("Run: python testdata/run_tests.py --ore-native <ore> first.");
         return;
     }
 

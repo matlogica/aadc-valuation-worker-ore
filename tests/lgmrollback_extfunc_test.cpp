@@ -58,7 +58,6 @@ RollbackTestResult runRollbackAADvsFD(bool useExtFunc, const string& label) {
     BOOST_TEST_MESSAGE("=== " << label << " (useExtFunc=" << (useExtFunc ? "true" : "false") << ") ===");
 
     // Set the ext func flag
-    LgmConvolutionSolver2::useAADCExtFunc = useExtFunc;
 
     // --- Setup LGM model ---
     Date asof(15, January, 2025);
@@ -266,7 +265,6 @@ RollbackTestResult runRollbackAADvsFD(bool useExtFunc, const string& label) {
         ws->valp(inputArgs[j])[0] = inputRecValues[j];
 
     // Reset flag
-    LgmConvolutionSolver2::useAADCExtFunc = false;
 
     return result;
 }
@@ -279,7 +277,6 @@ RollbackTestResult runChainedRollbackAADvsFD(bool useExtFunc, const string& labe
     BOOST_TEST_MESSAGE("");
     BOOST_TEST_MESSAGE("=== " << label << " (useExtFunc=" << (useExtFunc ? "true" : "false") << ") ===");
 
-    LgmConvolutionSolver2::useAADCExtFunc = useExtFunc;
 
     // --- Setup LGM model with multiple alpha/kappa steps ---
     Date asof(15, January, 2025);
@@ -505,7 +502,6 @@ RollbackTestResult runChainedRollbackAADvsFD(bool useExtFunc, const string& labe
     for (size_t j = 0; j < inputArgs.size(); ++j)
         ws->valp(inputArgs[j])[0] = inputRecValues[j];
 
-    LgmConvolutionSolver2::useAADCExtFunc = false;
 
     return result;
 }
@@ -577,7 +573,6 @@ BOOST_AUTO_TEST_CASE(testExtFuncIntermediateAdjointPropagation) {
     // We already have these tests, but let me add a focused diagnostic that
     // prints the adjoint at sigma's tape address after reverse to see if it's nonzero.
 
-    LgmConvolutionSolver2::useAADCExtFunc = true;
 
     Date asof(15, January, 2025);
     Settings::instance().evaluationDate() = asof;
@@ -692,7 +687,6 @@ BOOST_AUTO_TEST_CASE(testExtFuncIntermediateAdjointPropagation) {
         "d(sigma)/d(alpha) should be nonzero but got " << alphaAdjViaSigma);
 
     ws->valp(alphaArg)[0] = recVal;
-    LgmConvolutionSolver2::useAADCExtFunc = false;
 }
 
 // Test 5b: Chained rollback, ext func, direct (interpreted) reverse — tests if the

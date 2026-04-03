@@ -14,7 +14,7 @@
  *             -> SwaptionHelper::modelValue -> AnalyticLgmSwaptionEngine::calculate
  *               -> Brent::solve(yStar) -> AADCQL1DSolver (solver block)
  *
- * Uses T0Berms sample data (Bermudan swaptions with LGM model).
+ * Uses testdata/berms sample data (Bermudan swaptions with LGM model).
  */
 
 #include <boost/test/unit_test.hpp>
@@ -49,7 +49,7 @@ namespace {
     boost::filesystem::path getSampleInputsDir() {
         boost::filesystem::path testPath(__FILE__);
         return testPath.parent_path().parent_path()
-               / "T0Berms";
+               / "testdata" / "berms";
     }
 
     QuantLib::ext::shared_ptr<OREConfig> buildConfig() {
@@ -109,7 +109,7 @@ BOOST_AUTO_TEST_CASE(testLgmCalibrationRecording) {
     string portfolioPath = getPortfolioPath();
 
     if (!config || !boost::filesystem::exists(portfolioPath)) {
-        BOOST_TEST_MESSAGE("Skipping - T0Berms data not found at "
+        BOOST_TEST_MESSAGE("Skipping - test data not found at "
                            << getSampleInputsDir().string());
         return;
     }
@@ -657,7 +657,7 @@ BOOST_AUTO_TEST_CASE(testAlpha30E2EFD) {
     auto config = buildConfig();
     string portfolioPath = getPortfolioPath();
     if (!config || !boost::filesystem::exists(portfolioPath)) {
-        BOOST_TEST_MESSAGE("Skipping - T0Berms data not found");
+        BOOST_TEST_MESSAGE("Skipping - test data not found");
         return;
     }
 

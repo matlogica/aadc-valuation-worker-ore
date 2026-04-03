@@ -14,6 +14,7 @@ endif()
 # AVX2 flag: platform-aware
 if(MSVC)
     set(AADC_AVX2_FLAG /arch:AVX2)
+    add_compile_definitions(_USE_MATH_DEFINES)
 else()
     set(AADC_AVX2_FLAG -mavx2)
 endif()
@@ -54,51 +55,19 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ORE/CMakeLists.txt")
     target_compile_options(ql_library PUBLIC ${AADC_AVX2_FLAG})
     target_link_libraries(ql_library PUBLIC aadc)
     # AADC extensions (LevenbergMarquardt etc.) need Eigen
-    find_path(EIGEN_INCLUDE_DIR NAMES Eigen/Dense PATHS
-        ${AADC_ROOT}/../3rdparty
-        /usr/include/eigen3
-        /usr/local/include/eigen3
-    )
-    if(EIGEN_INCLUDE_DIR)
-        target_include_directories(ql_library SYSTEM PUBLIC ${EIGEN_INCLUDE_DIR})
-        message(STATUS "Eigen: ${EIGEN_INCLUDE_DIR}")
+    # Use vendored Eigen 3.4.0 (header-only, no build needed)
+    set(EIGEN_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/eigen)
+    if(NOT EXISTS "${EIGEN_INCLUDE_DIR}/Eigen/Dense")
+        message(FATAL_ERROR "Eigen not found at ${EIGEN_INCLUDE_DIR}. Run: git submodule update --init 3rdparty/eigen")
     endif()
+    target_include_directories(ql_library SYSTEM PUBLIC ${EIGEN_INCLUDE_DIR})
+    message(STATUS "Eigen: ${EIGEN_INCLUDE_DIR} (vendored 3.4.0)")
 
     set(ORE_FOUND TRUE)
     message(STATUS "ORE: building from 3rdparty/ORE (QL + QLE + OREData + OREAnalytics)")
 else()
     set(ORE_FOUND FALSE)
     message(STATUS "ORE: NOT FOUND (3rdparty/ORE not populated)")
-endif()
-
-# ─── Include path mapping for <orea/aadc/...> style includes ────────────────
-# ORE source files use #include <orea/aadc/X.hpp> and <orea/aadc/core/Y.hpp>
-# ORE repo already has orea/aadc/ with AADCT0Kernel.hpp and core/.
-# We symlink our src/*.hpp files into that directory so they resolve alongside.
-set(ORE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ORE)
-set(OREA_AADC_DIR ${ORE_ROOT}/OREAnalytics/orea/aadc)
-if(ORE_FOUND AND EXISTS "${OREA_AADC_DIR}")
-    file(GLOB SRC_HEADERS "${CMAKE_CURRENT_SOURCE_DIR}/src/*.hpp")
-    foreach(HDR ${SRC_HEADERS})
-        get_filename_component(HDR_NAME ${HDR} NAME)
-        if(NOT EXISTS "${OREA_AADC_DIR}/${HDR_NAME}")
-            file(CREATE_LINK ${HDR} ${OREA_AADC_DIR}/${HDR_NAME} SYMBOLIC)
-        endif()
-    endforeach()
-endif()
-
-# Symlink core/ into orea/aadc/ so <orea/aadc/core/AADCPricingWorkerT.hpp> resolves
-# (ORE repo may ship its own core/ — replace with ours from valuation-worker)
-set(CORE_LINK_TARGET ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/aadc-valuation-worker/core)
-if(ORE_FOUND AND EXISTS "${OREA_AADC_DIR}")
-    if(IS_SYMLINK "${OREA_AADC_DIR}/core")
-        # Already a symlink, ensure it points to the right place
-    elseif(IS_DIRECTORY "${OREA_AADC_DIR}/core")
-        file(RENAME "${OREA_AADC_DIR}/core" "${OREA_AADC_DIR}/core.ore-backup")
-        file(CREATE_LINK ${CORE_LINK_TARGET} ${OREA_AADC_DIR}/core SYMBOLIC)
-    else()
-        file(CREATE_LINK ${CORE_LINK_TARGET} ${OREA_AADC_DIR}/core SYMBOLIC)
-    endif()
 endif()
 
 # ─── ORE valuation library ──────────────────────────────────────────────────
@@ -124,6 +93,16 @@ if(ORE_FOUND)
         ql_library
     )
 endif()
+
+# ─── ore-aadc application ───────────────────────────────────────────────────
+find_package(Boost REQUIRED COMPONENTS filesystem)
+add_executable(ore-aadc src/ore_aadc_app.cpp)
+target_link_libraries(ore-aadc PRIVATE
+    aadc_valuation_ore
+    Boost::filesystem
+)
+target_compile_options(ore-aadc PRIVATE ${AADC_AVX2_FLAG})
+target_include_directories(ore-aadc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # ─── Tests ───────────────────────────────────────────────────────────────────
 option(BUILD_ORE_TESTS "Build ORE test executables" OFF)

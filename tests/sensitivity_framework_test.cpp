@@ -42,7 +42,7 @@ namespace {
     boost::filesystem::path getSampleInputsDir() {
         boost::filesystem::path testPath(__FILE__);
         return testPath.parent_path().parent_path()
-               / "T0Berms";
+               / "testdata" / "berms";
     }
 
     QuantLib::ext::shared_ptr<OREConfig> buildConfig(const string& oreXmlName = "ore.xml") {
@@ -87,14 +87,14 @@ namespace {
             string token;
             vector<string> cols;
             while (getline(iss, token, ',')) cols.push_back(token);
-            if (cols.size() < 10) continue;
+            if (cols.size() < 9) continue;
             OreSensitivityRow row;
             row.tradeId = cols[0];
             row.factor1 = cols[2];
             row.shiftSize1 = atof(cols[3].c_str());
             row.baseNpv = atof(cols[7].c_str());
             row.delta = atof(cols[8].c_str());
-            row.gamma = atof(cols[9].c_str());
+            row.gamma = (cols.size() > 9) ? atof(cols[9].c_str()) : 0.0;
             rows.push_back(row);
         }
         return rows;
@@ -362,7 +362,7 @@ namespace {
     void runSimMarketZeroSensitivityTest(const SimMarketTestConfig& tc) {
         auto config = buildConfig(tc.oreXml);
         if (!config) {
-            BOOST_TEST_MESSAGE("Skipping test - T0Berms test data not found at "
+            BOOST_TEST_MESSAGE("Skipping test - test data not found at "
                                << getSampleInputsDir().string());
             return;
         }
@@ -871,7 +871,7 @@ namespace {
     void runParSensitivityConversionTest(const ParSensitivityTestConfig& tc) {
         auto config = buildConfig(tc.oreXml);
         if (!config) {
-            BOOST_TEST_MESSAGE("Skipping test - T0Berms test data not found at "
+            BOOST_TEST_MESSAGE("Skipping test - test data not found at "
                                << getSampleInputsDir().string());
             return;
         }
@@ -886,7 +886,7 @@ namespace {
 
         if (!boost::filesystem::exists(parSensiCsvPath)) {
             BOOST_TEST_MESSAGE("Skipping test - ORE par output not found at " << parSensiCsvPath);
-            BOOST_TEST_MESSAGE("Run: cd T0Berms && ore " << tc.oreXml);
+            BOOST_TEST_MESSAGE("Run: python testdata/run_tests.py --ore-native <ore> to regenerate " << tc.oreXml);
             return;
         }
 
