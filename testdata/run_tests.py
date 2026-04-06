@@ -132,6 +132,13 @@ class ComparisonResult:
     worst_mismatches: list = field(default_factory=list)
     errors: list = field(default_factory=list)
     detail_rows: list = field(default_factory=list)  # per-row comparison data
+    # Par sensitivity buckets
+    par_rate_match: int = 0
+    par_rate_total: int = 0
+    par_vol_match: int = 0
+    par_vol_total: int = 0
+    par_fx_match: int = 0
+    par_fx_total: int = 0
 
 
 def compare_results(ore_dir, aadc_dir, threshold=0.05):
@@ -211,6 +218,46 @@ def compare_results(ore_dir, aadc_dir, threshold=0.05):
             })
 
     result.worst_mismatches.sort(key=lambda x: -x["rel_err"])
+
+    # Par sensitivity comparison (if par_sensitivity.csv exists in both)
+    par_path_ore = os.path.join(ore_dir, "par_sensitivity.csv")
+    par_path_aadc = os.path.join(aadc_dir, "par_sensitivity.csv")
+
+    if os.path.exists(par_path_ore) and os.path.exists(par_path_aadc):
+        ore_par = parse_sensitivity_csv(par_path_ore)
+        aadc_par = parse_sensitivity_csv(par_path_aadc)
+
+        all_par_keys = sorted(set(list(ore_par.keys()) + list(aadc_par.keys())))
+        for k in all_par_keys:
+            o = ore_par.get(k, 0)
+            a = aadc_par.get(k, 0)
+            mx = max(abs(o), abs(a))
+            if mx < 1:
+                continue
+
+            ft = classify_factor(k[1])
+            rel = abs(a - o) / mx if mx > 0 else 0
+
+            if ft == "Rate":
+                result.par_rate_total += 1
+                if rel < threshold:
+                    result.par_rate_match += 1
+            elif ft == "Vol":
+                result.par_vol_total += 1
+                if rel < threshold:
+                    result.par_vol_match += 1
+            elif ft == "FX":
+                result.par_fx_total += 1
+                if rel < threshold:
+                    result.par_fx_match += 1
+
+            result.detail_rows.append({
+                "type": "Par Sensitivity", "trade": k[0], "factor": k[1],
+                "factor_type": ft, "ore_fd": o, "aadc_ad": a,
+                "abs_diff": a - o, "rel_err": rel,
+                "status": "PASS" if rel < threshold else "FAIL",
+            })
+
     return result
 
 
@@ -362,6 +409,14 @@ def print_summary(results):
         if has_ore:
             speedup = f"{r.ore_time / r.aadc_time:.0f}x" if r.aadc_time > 0 else "—"
             line += f"  {r.ore_time:>7.1f} {r.aadc_time:>7.1f} {speedup:>8}"
+
+        # Par line (if data exists)
+        has_par = r.par_rate_total + r.par_vol_total + r.par_fx_total > 0
+        if has_par:
+            pr = f"{r.par_rate_match}/{r.par_rate_total}" if r.par_rate_total else "—"
+            pv = f"{r.par_vol_match}/{r.par_vol_total}" if r.par_vol_total else "—"
+            pf = f"{r.par_fx_match}/{r.par_fx_total}" if r.par_fx_total else "—"
+            print(f"  {'(par)':<12} {pr:>10} {pv:>10} {pf:>8}")
 
         # Check for failures
         rate_ok = r.rate_match == r.rate_total
