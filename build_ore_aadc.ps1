@@ -159,13 +159,22 @@ if (-not (Test-Path $boostLibDir)) {
     exit 1
 }
 
-# Detect Boost compiler tag
+# Detect Boost compiler tag (prefer matching expectedVcTag if multiple exist)
 $boostCompiler = ""
-$sampleLib = Get-ChildItem $boostLibDir -Filter "libboost_filesystem-vc*-mt-x64-*.lib" -ErrorAction SilentlyContinue | Select-Object -First 1
-if ($sampleLib) {
-    if ($sampleLib.Name -match "vc(\d+)-") {
-        $boostCompiler = "-vc$($Matches[1])"
-        Write-Host "  Boost libs: $boostCompiler" -ForegroundColor Green
+$allBoostLibs = Get-ChildItem $boostLibDir -Filter "libboost_filesystem-vc*-mt-x64-*.lib" -ErrorAction SilentlyContinue
+if ($allBoostLibs) {
+    # Collect all vc tags present
+    $vcTags = @()
+    foreach ($lib in $allBoostLibs) {
+        if ($lib.Name -match "vc(\d+)-") { $vcTags += $Matches[1] }
+    }
+    $vcTags = $vcTags | Select-Object -Unique | Sort-Object -Descending
+    # Pick the one matching expectedVcTag, or latest
+    $picked = $vcTags | Where-Object { "vc$_" -eq $expectedVcTag } | Select-Object -First 1
+    if (-not $picked) { $picked = $vcTags | Select-Object -First 1 }
+    if ($picked) {
+        $boostCompiler = "-vc$picked"
+        Write-Host "  Boost libs: $boostCompiler (available: $($vcTags -join ', '))" -ForegroundColor Green
     }
 } else {
     Write-Host "  [WARN] Could not detect Boost compiler tag." -ForegroundColor Yellow
