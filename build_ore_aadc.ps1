@@ -215,7 +215,8 @@ function Build-BoostLibs {
 
 # Check if Boost libs match compiler, rebuild if needed
 $needBoostBuild = $false
-$boostComponents = @("filesystem", "thread", "serialization", "timer", "log", "chrono", "atomic", "iostreams", "regex", "date_time", "system")
+# system is header-only since Boost 1.69
+$boostComponents = @("filesystem", "thread", "serialization", "timer", "log", "chrono", "atomic", "iostreams", "regex", "date_time")
 
 # Check toolset compatibility
 if ($boostCompiler -and $expectedVcTag -and $boostCompiler -ne "-$expectedVcTag") {
