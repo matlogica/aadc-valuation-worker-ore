@@ -337,8 +337,11 @@ Write-Host "[5] Building..." -ForegroundColor Yellow
 $difficultFiles = @(
     "3rdparty/ORE/QuantExt/qle/math/differentialevolution_mt.cpp"
     "3rdparty/ORE/QuantExt/qle/models/lgmconvolutionsolver2.cpp"
+    "3rdparty/ORE/QuantExt/qle/models/crossassetmodel.cpp"
     "3rdparty/ORE/OREAnalytics/orea/engine/saccrtradedata.cpp"
+    "3rdparty/ORE/OREAnalytics/orea/cube/jaggedcube.cpp"
     "3rdparty/ORE/OREData/ored/marketdata/yieldcurve.cpp"
+    "3rdparty/ORE/OREData/ored/utilities/fileio.cpp"
 )
 
 # Find obj targets for difficult files and compile them first
