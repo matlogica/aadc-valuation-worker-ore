@@ -22,6 +22,7 @@
 
 #include "AADCPricingWorker.hpp"
 #include "OREConfig.hpp"
+#include "OREParConverter.hpp"
 #include "ORESensitivityCsvWriter.hpp"
 
 #include <orea/app/initbuilders.hpp>
@@ -289,6 +290,90 @@ int main(int argc, char* argv[]) {
 
         cout << "      " << npvPath << " (" << tradeStrs.size() << " trades)" << endl;
         cout << "      " << sensiPath << " (" << sensiCount << " entries)" << endl;
+
+        // --- Par conversion (if sensitivity config supports it) ---
+        if (config->sensitivityConfig()) {
+            cout << endl;
+            cout << "[6/6] Computing par sensitivities (Jacobian)..." << endl;
+            Timer parTimer;
+
+            try {
+                OREParConverter parConverter(config);
+                parConverter.build();
+
+                // Convert each trade's zero deltas to par deltas
+                map<string, map<string, double>> parAdjoints;
+                for (size_t i = 0; i < tradeStrs.size(); ++i) {
+                    const string& tid = tradeStrs[i];
+                    auto adjIt = adjoints.find(tid);
+                    if (adjIt == adjoints.end()) continue;
+
+                    // Build zero delta map (simKey → delta) for this trade.
+                    // Separate IR (for par conversion) from FX/Vol (pass through).
+                    map<string, double> zeroDeltas;
+                    map<string, double> passThrough;
+                    for (const auto& [simKey, adjoint] : adjIt->second) {
+                        auto fiIt = factorInfo.find(simKey);
+                        if (fiIt == factorInfo.end()) continue;
+                        double delta = computeDelta(adjoint, fiIt->second);
+                        if (abs(delta) < 1e-15) continue;
+                        // FX and Vol are not in the par Jacobian — pass through directly
+                        if (fiIt->second.type == FactorInfo::FX || fiIt->second.type == FactorInfo::Vol)
+                            passThrough[simKey] = delta;  // use simKey to match factorInfo
+                        else
+                            zeroDeltas[fiIt->second.factorString] = delta;
+                    }
+
+                    // Convert IR sensitivities to par (returns RiskFactorKey format)
+                    auto parDeltas = parConverter.convert(zeroDeltas);
+
+                    // Build result keyed by simKey (for factorInfo lookup in CSV writer)
+                    map<string, double> tradeParMap;
+
+                    // Map par results back to simKey format (strip tenor → add tenor)
+                    for (auto& [parKey, val] : parDeltas) {
+                        // parKey is in RiskFactorKey format "Type/Name/Index"
+                        // factorInfo is keyed by simKey which is the same
+                        // Try to find matching factorInfo entry
+                        for (auto& [simKey, fi] : factorInfo) {
+                            // simKey is "Type/Name/Index", factorString is "Type/Name/Index/Tenor"
+                            // parKey is "Type/Name/Index"
+                            if (simKey == parKey || fi.factorString.substr(0, fi.factorString.rfind('/')) == parKey) {
+                                tradeParMap[simKey] = val;
+                                break;
+                            }
+                        }
+                    }
+
+                    // Merge pass-through FX/Vol (already keyed by simKey)
+                    for (auto& [k, v] : passThrough)
+                        tradeParMap[k] = v;
+
+                    if (!tradeParMap.empty())
+                        parAdjoints[tid] = std::move(tradeParMap);
+                }
+
+                // Write par_sensitivity.csv
+                string parSensiPath = (outputDir / "par_sensitivity.csv").string();
+
+                // Build factorInfo for par keys (use same shift sizes)
+                auto parFactorInfo = buildFactorInfo(config->sensitivityConfig(), dc, asof, baseValues);
+
+                writeSensitivityCsv(parSensiPath, tradeStrs, npvs, parAdjoints, parFactorInfo, baseCcy, true);
+
+                size_t parCount = 0;
+                for (const auto& [tid, adj] : parAdjoints)
+                    parCount += adj.size();
+
+                cout << "      " << parSensiPath << " (" << parCount << " entries)" << endl;
+                cout << "      Jacobian size: " << parConverter.size() << " factors" << endl;
+                cout << "      Par time: " << fixed << setprecision(1) << parTimer.elapsed() << "s" << endl;
+            } catch (const exception& e) {
+                cerr << "      [WARN] Par conversion failed: " << e.what() << endl;
+                cerr << "      Skipping par_sensitivity.csv output." << endl;
+            }
+        }
+
         cout << "      Write time: " << fixed << setprecision(1) << stepTimer.elapsed() << "s" << endl;
 
         // --- Done ---

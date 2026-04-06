@@ -76,6 +76,7 @@ add_library(aadc_valuation_ore STATIC
     src/OREKernelRecorder.cpp
     src/OREPortfolioParser.cpp
     src/AADCPricingWorker.cpp
+    src/OREParConverter.cpp
 )
 
 target_include_directories(aadc_valuation_ore PUBLIC
