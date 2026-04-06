@@ -89,8 +89,12 @@ if (Test-Path (Join-Path $ninjaDir "ninja.exe")) {
 }
 
 # Verify compiler
-$clOutput = cl 2>&1 | Select-Object -First 1
-Write-Host "  Compiler: $clOutput" -ForegroundColor Green
+try {
+    $clOutput = (cl 2>&1 | Out-String).Split("`n") | Select-Object -First 1
+    Write-Host "  Compiler: $clOutput" -ForegroundColor Green
+} catch {
+    Write-Host "  Compiler: cl available (version check skipped)" -ForegroundColor Green
+}
 
 # Check Ninja
 if (Get-Command ninja -ErrorAction SilentlyContinue) {
@@ -122,6 +126,12 @@ if (-not $BoostRoot) {
     }
 }
 
+if ($BoostRoot -and (Test-Path (Join-Path $BoostRoot "boost\version.hpp"))) {
+    Write-Host "  Using provided: $BoostRoot" -ForegroundColor Green
+} elseif ($BoostRoot -and -not (Test-Path (Join-Path $BoostRoot "boost\version.hpp"))) {
+    Write-Host "  [WARN] $BoostRoot does not contain boost\version.hpp, searching..." -ForegroundColor Yellow
+    $BoostRoot = ""
+}
 if (-not $BoostRoot -or -not (Test-Path $BoostRoot)) {
     Write-Host "  [ERROR] Boost not found." -ForegroundColor Red
     Write-Host "  Set -BoostRoot parameter or place Boost at C:\dev\boost_X_XX_X" -ForegroundColor Yellow
