@@ -190,18 +190,27 @@ if ($expectedVcTag) {
 
 # Helper: build Boost for current toolset
 function Build-BoostLibs {
-    param([string]$BoostDir, [string[]]$Components)
+    param([string]$BoostDir, [string[]]$Components, [string]$ToolsetVer = "")
     Write-Host "  Building Boost ($($Components.Count) components)..." -ForegroundColor Cyan
+    $savedDir = Get-Location
     Set-Location $BoostDir
     if (-not (Test-Path "b2.exe")) {
         Write-Host "  Bootstrapping..." -ForegroundColor Yellow
         & .\bootstrap.bat | Out-Null
     }
+    # Create user-config.jam pointing to current cl.exe
+    $clPath = (Get-Command cl -ErrorAction SilentlyContinue).Source
+    if ($clPath -and $ToolsetVer) {
+        Set-Content -Path "user-config.jam" -Value "using msvc : $ToolsetVer : `"$clPath`" ;"
+        Write-Host "  user-config.jam: msvc $ToolsetVer -> $clPath" -ForegroundColor Gray
+    }
+    $b2Toolset = if ($ToolsetVer) { "toolset=msvc-$ToolsetVer" } else { "toolset=msvc" }
+    $userCfg = if (Test-Path "user-config.jam") { "--user-config=user-config.jam" } else { "" }
     $withArgs = ($Components | ForEach-Object { "--with-$_" }) -join " "
-    $cmd = ".\b2.exe $withArgs toolset=msvc address-model=64 link=static,shared runtime-link=shared variant=release threading=multi --stagedir=stage -j$env:NUMBER_OF_PROCESSORS stage"
+    $cmd = ".\b2.exe $userCfg $withArgs $b2Toolset address-model=64 link=static,shared runtime-link=shared variant=release threading=multi --stagedir=stage -j$env:NUMBER_OF_PROCESSORS stage"
     Write-Host "  $cmd" -ForegroundColor Gray
     Invoke-Expression $cmd
-    Set-Location $buildDir
+    Set-Location $savedDir
 }
 
 # Check if Boost libs match compiler, rebuild if needed
@@ -231,7 +240,8 @@ if ($missing.Count -gt 0) {
 
 # Build Boost if needed
 if ($needBoostBuild) {
-    Build-BoostLibs -BoostDir $BoostRoot -Components $boostComponents
+    $b2ToolsetVer = if ($Toolset) { $Toolset } else { "" }
+    Build-BoostLibs -BoostDir $BoostRoot -Components $boostComponents -ToolsetVer $b2ToolsetVer
     # Re-detect compiler tag
     $sampleLib = Get-ChildItem $boostLibDir -Filter "libboost_filesystem-vc*-mt-x64-*.lib" -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($sampleLib -and $sampleLib.Name -match "vc(\d+)-") {
