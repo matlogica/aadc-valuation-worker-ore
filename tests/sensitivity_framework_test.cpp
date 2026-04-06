@@ -12,6 +12,7 @@
 
 #include "AADCPricingWorker.hpp"
 #include "OREConfig.hpp"
+#include "OREParConverter.hpp"
 #include "OREPortfolioParser.hpp"
 #include "ORESensitivityCsvWriter.hpp"
 #include <orea/app/initbuilders.hpp>
@@ -962,80 +963,24 @@ namespace {
         BOOST_TEST_MESSAGE("  AADC computed " << allTradeIds.size() << " trade prices + sensitivities");
 
         // ═══════════════════════════════════════════════════════════════
-        // Step 3: Build par Jacobian using ORE infrastructure
+        // Step 3: Build par Jacobian using OREParConverter
         // ═══════════════════════════════════════════════════════════════
         BOOST_TEST_MESSAGE("");
-        BOOST_TEST_MESSAGE("--- Step 3: Build Par Jacobian ---");
+        BOOST_TEST_MESSAGE("--- Step 3: Build Par Jacobian (OREParConverter) ---");
 
-        // Must use the same market configuration as the AADC recorder (pricing config,
-        // typically "xois") so that DiscountCurve/EUR maps to the same underlying curve
-        // (EUR-IN-USD) as the AADC SimMarket. Using "default" would get EUR-ESTER instead,
-        // causing ~7% par sensitivity errors for EUR discount curves due to xccy basis.
-        std::string simMarketConfig = Market::defaultConfiguration;
-        {
-            auto confIt = config->marketConfigurations().find(ore::data::MarketContext::pricing);
-            if (confIt != config->marketConfigurations().end())
-                simMarketConfig = confIt->second;
-        }
-        BOOST_TEST_MESSAGE("  SimMarket config for par Jacobian: " << simMarketConfig);
+        OREParConverter parConverter(config);
+        parConverter.build();
+        BOOST_TEST_MESSAGE("  OREParConverter built: " << parConverter.size() << " factors");
 
-        auto simMarket = QuantLib::ext::make_shared<ScenarioSimMarket>(
-            market, simMarketParams, simMarketConfig,
-            *curveConfigs, *todaysMarketParams, true,
-            sensiData->useSpreadedTermStructures(), false, true,
-            iborFallbackConfig ? iborFallbackConfig : QuantLib::ext::make_shared<IborFallbackConfig>(IborFallbackConfig::defaultConfig()));
-        BOOST_TEST_MESSAGE("  ScenarioSimMarket built");
-
-        auto factory = QuantLib::ext::make_shared<DeltaScenarioFactory>(simMarket->baseScenario());
-        auto generator = QuantLib::ext::make_shared<SensitivityScenarioGenerator>(
-            sensiData, simMarket->baseScenario(), simMarketParams,
-            simMarket, factory, true, "", false, simMarket->baseScenarioAbsolute());
-        simMarket->scenarioGenerator() = generator;
-        BOOST_TEST_MESSAGE("  SensitivityScenarioGenerator built with " << generator->samples() << " scenarios");
-
-        parAnalysis->computeParInstrumentSensitivities(simMarket);
-        BOOST_TEST_MESSAGE("  Par instrument sensitivities computed");
-
-        auto parConverter = QuantLib::ext::make_shared<ParSensitivityConverter>(
-            parAnalysis->parSensitivities(), parAnalysis->shiftSizes());
-
-        auto rawKeys = parConverter->rawKeys();
-        auto parKeys = parConverter->parKeys();
-        BOOST_TEST_MESSAGE("  ParSensitivityConverter: " << rawKeys.size() << " raw keys, "
-                           << parKeys.size() << " par keys");
-
-        // Dump raw keys for diagnostics
-        {
-            map<string, int> keyTypeCounts;
-            for (const auto& rk : rawKeys) {
-                string typeName;
-                switch (rk.keytype) {
-                    case RiskFactorKey::KeyType::DiscountCurve: typeName = "DiscountCurve"; break;
-                    case RiskFactorKey::KeyType::IndexCurve: typeName = "IndexCurve"; break;
-                    default: typeName = "Other"; break;
-                }
-                keyTypeCounts[typeName]++;
-            }
-            for (const auto& [t, c] : keyTypeCounts) {
-                BOOST_TEST_MESSAGE("    rawKeys: " << t << " = " << c);
-            }
-        }
+        // Build factorInfo for zero→delta conversion
+        auto baseValues = buildBaseValues(worker.kernelRecorder().simMarket());
+        auto factorInfo = buildFactorInfo(sensiData, dc, asof, baseValues);
 
         // ═══════════════════════════════════════════════════════════════
         // Step 4: Convert AADC zero adjoints to par deltas (per-trade)
         // ═══════════════════════════════════════════════════════════════
         BOOST_TEST_MESSAGE("");
         BOOST_TEST_MESSAGE("--- Step 4: Per-Trade Par Sensitivity Comparison ---");
-
-        // Build key→index mappings
-        map<RiskFactorKey, Size> rawKeyToIdx;
-        { Size idx = 0; for (const auto& rk : rawKeys) rawKeyToIdx[rk] = idx++; }
-        map<RiskFactorKey, Size> parKeyToIdx;
-        { Size idx = 0; for (const auto& pk : parKeys) parKeyToIdx[pk] = idx++; }
-
-        // Build per-curve shift info using aligned SimMarket tenors
-        map<string, CurveShiftInfo> curveShiftInfos;
-        buildCurveShiftInfos(rawKeyToIdx, sensiData, dc, asof, curveShiftInfos, simMarketParams);
 
         int irParCompared = 0, irParMatched = 0;
         int indexParCompared = 0, indexParMatched = 0;
@@ -1058,47 +1003,29 @@ namespace {
                 aadcAdjoints[name] = tradeSensiValues[i];
             }
 
-            // Build zero sens vector and convert to par deltas
-            auto [zeroSens, nonZero] = buildZeroSensVector(
-                aadcAdjoints, rawKeyToIdx, curveShiftInfos, rawKeys.size());
-
-            auto parSens = parConverter->convertSensitivity(zeroSens);
-
-            // Print zero-rate sensitivities
-            BOOST_TEST_MESSAGE("    -- Zero Rate --");
-            {
-                auto oreZeroIt = oreTradeZeroDeltas.find(tradeStr);
-                const map<string, OreEntry>* oreZeroMap =
-                    (oreZeroIt != oreTradeZeroDeltas.end()) ? &oreZeroIt->second : nullptr;
-
-                for (const auto& [rk, idx] : rawKeyToIdx) {
-                    Real val = zeroSens[idx];
-                    if (abs(val) < 1e-10) continue;
-                    string simKey = riskFactorKeyToSimKey(rk);
-                    if (oreZeroMap) {
-                        auto oreIt2 = oreZeroMap->find(simKey);
-                        if (oreIt2 != oreZeroMap->end()) {
-                            Real oreVal = oreIt2->second.delta;
-                            Real relErr = (abs(oreVal) > 1e-12)
-                                ? abs(val - oreVal) / abs(oreVal) : abs(val - oreVal);
-                            BOOST_TEST_MESSAGE("    " << setw(40) << simKey
-                                << "  ORE=" << fixed << setprecision(4) << oreVal
-                                << "  AADC=" << val
-                                << "  relErr=" << setprecision(4) << relErr * 100.0 << "%");
-                        } else {
-                            BOOST_TEST_MESSAGE("    " << setw(40) << simKey
-                                << "  ORE=n/a"
-                                << "  AADC=" << fixed << setprecision(4) << val);
-                        }
-                    } else {
-                        BOOST_TEST_MESSAGE("    " << setw(40) << simKey
-                            << "  AADC=" << fixed << setprecision(4) << val);
-                    }
-                }
+            // Build zero deltas and pass-through map using factorInfo
+            map<string, double> zeroDeltas;
+            map<string, double> passThrough;
+            for (auto& [simKey, adjoint] : aadcAdjoints) {
+                auto fiIt = factorInfo.find(simKey);
+                if (fiIt == factorInfo.end()) continue;
+                double delta = computeDelta(adjoint, fiIt->second);
+                if (abs(delta) < 1e-15) continue;
+                if (fiIt->second.type == FactorInfo::FX || fiIt->second.type == FactorInfo::Vol)
+                    passThrough[simKey] = delta;
+                else
+                    zeroDeltas[fiIt->second.factorString] = delta;
             }
 
-            // Print par-rate sensitivities + pass/fail
-            BOOST_TEST_MESSAGE("    -- Par Rate --");
+            // Convert IR to par via OREParConverter
+            auto parDeltas = parConverter.convert(zeroDeltas);
+
+            // Merge pass-through FX/Vol
+            for (auto& [k, v] : passThrough)
+                parDeltas[k] = v;
+
+            // Compare par deltas against ORE reference
+            BOOST_TEST_MESSAGE("    -- Par Rate (OREParConverter) --");
 
             auto oreIt = oreTradeParDeltas.find(tradeStr);
             if (oreIt == oreTradeParDeltas.end()) {
@@ -1106,10 +1033,47 @@ namespace {
                 continue;
             }
 
-            compareParDeltas(aadcAdjoints, parSens, parKeyToIdx, oreIt->second, sensiData,
-                             tc.getTolerance, tradeStr, "    ",
-                             irParCompared, irParMatched, indexParCompared, indexParMatched,
-                             volCompared, volMatched, fxCompared, fxMatched);
+            // Compare each ORE par entry against our converted par deltas
+            for (const auto& [simKey, oreEntry] : oreIt->second) {
+                double oreDelta = AAD_PASSIVE(oreEntry.delta);
+                // Look up in our par deltas — try simKey first, then factorString
+                double aadcDelta = 0.0;
+                auto pdIt = parDeltas.find(simKey);
+                if (pdIt != parDeltas.end()) {
+                    aadcDelta = pdIt->second;
+                } else {
+                    // Try matching by factorString (with tenor suffix)
+                    for (auto& [k, v] : parDeltas) {
+                        if (k.find(simKey) == 0 || simKey.find(k) == 0) {
+                            aadcDelta = v; break;
+                        }
+                    }
+                }
+
+                double mx = max(abs(oreDelta), abs(aadcDelta));
+                if (mx < 1.0) continue;
+
+                double relErr = abs(aadcDelta - oreDelta) / mx;
+                FactorType ft = classifyFactor(simKey);
+                auto [relTol, absTol] = tc.getTolerance(tradeStr, ft);
+                bool pass = relErr < relTol || abs(aadcDelta - oreDelta) < absTol;
+
+                if (ft == FactorType::IR || ft == FactorType::Index) {
+                    irParCompared++; if (pass) irParMatched++;
+                } else if (ft == FactorType::Vol) {
+                    volCompared++; if (pass) volMatched++;
+                } else if (ft == FactorType::FX) {
+                    fxCompared++; if (pass) fxMatched++;
+                }
+
+                BOOST_TEST_MESSAGE("    " << setw(40) << simKey
+                    << "  ORE=" << fixed << setprecision(2) << oreDelta
+                    << "  AADC=" << aadcDelta
+                    << "  relErr=" << setprecision(2) << relErr * 100.0 << "%"
+                    << (pass ? "" : "  *** FAIL"));
+                BOOST_CHECK_MESSAGE(pass, tradeStr << " " << simKey
+                    << " relErr=" << relErr * 100.0 << "%, absErr=" << abs(aadcDelta - oreDelta));
+            }
         }
 
         // ═══════════════════════════════════════════════════════════════
@@ -1118,23 +1082,30 @@ namespace {
         BOOST_TEST_MESSAGE("");
         BOOST_TEST_MESSAGE("--- Step 5: Scope-Level Par Sensitivity ---");
 
+        // Build scope-level adjoints and convert
         auto scopeSensiIds = worker.getSensitivityIdsForScope(defaultScope);
         auto scopeSensiValues = worker.getScopeSensitivityValues(defaultScope);
 
-        map<string, double> scopeAdjoints;
+        map<string, double> scopeZeroDeltas, scopePassThrough;
         for (size_t i = 0; i < scopeSensiIds.size(); i++) {
             if (abs(scopeSensiValues[i]) < 1e-15) continue;
-            string name = worker.getSensitivityName(scopeSensiIds[i]);
-            scopeAdjoints[name] = scopeSensiValues[i];
+            string simKey = worker.getSensitivityName(scopeSensiIds[i]);
+            auto fiIt = factorInfo.find(simKey);
+            if (fiIt == factorInfo.end()) continue;
+            double delta = computeDelta(scopeSensiValues[i], fiIt->second);
+            if (abs(delta) < 1e-15) continue;
+            if (fiIt->second.type == FactorInfo::FX || fiIt->second.type == FactorInfo::Vol)
+                scopePassThrough[simKey] = delta;
+            else
+                scopeZeroDeltas[fiIt->second.factorString] = delta;
         }
 
-        auto [scopeZeroSens, scopeNonZero] = buildZeroSensVector(
-            scopeAdjoints, rawKeyToIdx, curveShiftInfos, rawKeys.size());
-        BOOST_TEST_MESSAGE("  Scope zero sens vector: " << scopeNonZero << " non-zero");
+        auto scopeParDeltas = parConverter.convert(scopeZeroDeltas);
+        for (auto& [k, v] : scopePassThrough)
+            scopeParDeltas[k] = v;
+        BOOST_TEST_MESSAGE("  Scope par deltas: " << scopeParDeltas.size() << " entries");
 
-        auto scopeParSens = parConverter->convertSensitivity(scopeZeroSens);
-
-        // Aggregate ORE par and zero deltas across all trades
+        // Aggregate ORE par deltas across all trades for scope comparison
         map<string, OreEntry> oreAggParDeltas;
         for (const auto& [tradeStr, tradeDeltas] : oreTradeParDeltas) {
             for (const auto& [simKey, entry] : tradeDeltas) {
@@ -1152,44 +1123,50 @@ namespace {
             }
         }
 
-        // Print scope zero-rate sensitivities
-        BOOST_TEST_MESSAGE("    -- Zero Rate --");
-        {
-            for (const auto& [rk, idx] : rawKeyToIdx) {
-                Real val = scopeZeroSens[idx];
-                if (abs(val) < 1e-10) continue;
-                string simKey = riskFactorKeyToSimKey(rk);
-                auto oreIt2 = oreAggZeroDeltas.find(simKey);
-                if (oreIt2 != oreAggZeroDeltas.end()) {
-                    Real oreVal = oreIt2->second.delta;
-                    Real relErr = (abs(oreVal) > 1e-12)
-                        ? abs(val - oreVal) / abs(oreVal) : abs(val - oreVal);
-                    BOOST_TEST_MESSAGE("    " << setw(40) << simKey
-                        << "  ORE=" << fixed << setprecision(4) << oreVal
-                        << "  AADC=" << val
-                        << "  relErr=" << setprecision(4) << relErr * 100.0 << "%");
-                } else {
-                    BOOST_TEST_MESSAGE("    " << setw(40) << simKey
-                        << "  ORE=n/a"
-                        << "  AADC=" << fixed << setprecision(4) << val);
-                }
-            }
-        }
-
         // Print scope par-rate sensitivities + pass/fail
-        BOOST_TEST_MESSAGE("    -- Par Rate --");
+        BOOST_TEST_MESSAGE("    -- Par Rate (OREParConverter) --");
 
         int scopeIrParCompared = 0, scopeIrParMatched = 0;
         int scopeIndexParCompared = 0, scopeIndexParMatched = 0;
         int scopeVolCompared = 0, scopeVolMatched = 0;
         int scopeFxCompared = 0, scopeFxMatched = 0;
 
-        compareParDeltas(scopeAdjoints, scopeParSens, parKeyToIdx, oreAggParDeltas, sensiData,
-                         tc.getTolerance, "SCOPE", "  ",
-                         scopeIrParCompared, scopeIrParMatched,
-                         scopeIndexParCompared, scopeIndexParMatched,
-                         scopeVolCompared, scopeVolMatched,
-                         scopeFxCompared, scopeFxMatched);
+        for (const auto& [simKey, oreEntry] : oreAggParDeltas) {
+            double oreDelta = AAD_PASSIVE(oreEntry.delta);
+            double aadcDelta = 0.0;
+            auto pdIt = scopeParDeltas.find(simKey);
+            if (pdIt != scopeParDeltas.end()) {
+                aadcDelta = pdIt->second;
+            } else {
+                for (auto& [k, v] : scopeParDeltas) {
+                    if (k.find(simKey) == 0 || simKey.find(k) == 0) {
+                        aadcDelta = v; break;
+                    }
+                }
+            }
+
+            double mx = max(abs(oreDelta), abs(aadcDelta));
+            if (mx < 1.0) continue;
+
+            double relErr = abs(aadcDelta - oreDelta) / mx;
+            FactorType ft = classifyFactor(simKey);
+            auto [relTol, absTol] = tc.getTolerance("SCOPE", ft);
+            bool pass = relErr < relTol || abs(aadcDelta - oreDelta) < absTol;
+
+            if (ft == FactorType::IR || ft == FactorType::Index) {
+                scopeIrParCompared++; if (pass) scopeIrParMatched++;
+            } else if (ft == FactorType::Vol) {
+                scopeVolCompared++; if (pass) scopeVolMatched++;
+            } else if (ft == FactorType::FX) {
+                scopeFxCompared++; if (pass) scopeFxMatched++;
+            }
+
+            BOOST_TEST_MESSAGE("  " << setw(40) << simKey
+                << "  ORE=" << fixed << setprecision(2) << oreDelta
+                << "  AADC=" << aadcDelta
+                << "  relErr=" << setprecision(2) << relErr * 100.0 << "%"
+                << (pass ? "" : "  *** FAIL"));
+        }
 
         // ═══════════════════════════════════════════════════════════════
         // Summary
