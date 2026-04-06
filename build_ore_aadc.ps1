@@ -168,11 +168,32 @@ if ($sampleLib) {
         Write-Host "  Boost libs: $boostCompiler" -ForegroundColor Green
     }
 } else {
-    Write-Host "  [WARN] Could not detect Boost compiler tag. Trying auto-detect." -ForegroundColor Yellow
+    Write-Host "  [WARN] Could not detect Boost compiler tag." -ForegroundColor Yellow
+}
+
+# Detect current compiler's vc tag for comparison
+$clVer = (cl 2>&1 | Out-String) -replace '[\r\n]','' -replace '.*Version (\d+\.\d+).*','$1'
+$clMajor = [int]($clVer.Split('.')[0])
+$clMinor = [int]($clVer.Split('.')[1])
+$expectedVcTag = if ($clMinor -ge 40) { "vc144" } elseif ($clMinor -ge 30) { "vc143" } else { "vc142" }
+
+# Check toolset compatibility
+if ($boostCompiler -and $boostCompiler -ne "-$expectedVcTag") {
+    $boostVcTag = $boostCompiler.TrimStart('-')
+    Write-Host "  [WARN] Boost built with $boostVcTag but compiler is $expectedVcTag (MSVC $clVer)" -ForegroundColor Yellow
+    Write-Host "  This may work (ABI compatible) but auto-link pragmas may fail." -ForegroundColor Yellow
+    Write-Host "" -ForegroundColor Yellow
+    Write-Host "  To build Boost for current toolset, run from VS dev prompt:" -ForegroundColor Yellow
+    Write-Host "    cd $BoostRoot" -ForegroundColor Gray
+    Write-Host "    bootstrap.bat" -ForegroundColor Gray
+    Write-Host "    b2 --with-filesystem --with-system --with-thread --with-chrono --with-atomic --with-serialization --with-timer --with-log --with-iostreams --with-date_time --with-regex address-model=64 link=static,shared variant=release threading=multi --stagedir=stage -j%NUMBER_OF_PROCESSORS% stage" -ForegroundColor Gray
+    Write-Host ""
+    $answer = Read-Host "  Continue anyway? (y/N)"
+    if ($answer -ne "y" -and $answer -ne "Y") { exit 1 }
 }
 
 # Check required components
-$requiredLibs = @("filesystem", "thread", "serialization")
+$requiredLibs = @("filesystem", "thread", "serialization", "timer", "log", "chrono", "atomic", "iostreams", "regex", "date_time", "system")
 $missing = @()
 foreach ($lib in $requiredLibs) {
     $found = Get-ChildItem $boostLibDir -Filter "*boost_$lib*" -ErrorAction SilentlyContinue
@@ -180,7 +201,12 @@ foreach ($lib in $requiredLibs) {
 }
 if ($missing.Count -gt 0) {
     Write-Host "  [ERROR] Missing Boost libraries: $($missing -join ', ')" -ForegroundColor Red
-    Write-Host "  Build: b2 --with-$($missing -join ' --with-') link=static address-model=64" -ForegroundColor Yellow
+    Write-Host "" -ForegroundColor Yellow
+    Write-Host "  Build Boost from VS Developer prompt:" -ForegroundColor Yellow
+    Write-Host "    cd $BoostRoot" -ForegroundColor Gray
+    Write-Host "    bootstrap.bat" -ForegroundColor Gray
+    $withArgs = ($missing | ForEach-Object { "--with-$_" }) -join " "
+    Write-Host "    b2 $withArgs address-model=64 link=static,shared variant=release threading=multi --stagedir=stage -j%NUMBER_OF_PROCESSORS% stage" -ForegroundColor Gray
     exit 1
 }
 
