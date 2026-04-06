@@ -220,8 +220,9 @@ $boostComponents = @("filesystem", "thread", "serialization", "timer", "log", "c
 # Check toolset compatibility
 if ($boostCompiler -and $expectedVcTag -and $boostCompiler -ne "-$expectedVcTag") {
     $boostVcTag = $boostCompiler.TrimStart('-')
-    Write-Host "  [WARN] Boost libs are $boostVcTag but compiler is $expectedVcTag" -ForegroundColor Yellow
-    $answer = Read-Host "  Rebuild Boost for $expectedVcTag? (Y/n)"
+    $targetTag = if ($expectedVcTag) { $expectedVcTag } else { "current toolset" }
+    Write-Host "  [WARN] Boost libs are $boostVcTag but compiler is $targetTag" -ForegroundColor Yellow
+    $answer = Read-Host "  Rebuild Boost for $targetTag? (Y/n)"
     if ($answer -ne "n" -and $answer -ne "N") {
         $needBoostBuild = $true
     }
