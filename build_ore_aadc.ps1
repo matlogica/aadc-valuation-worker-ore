@@ -333,11 +333,12 @@ Write-Host "[5] Building..." -ForegroundColor Yellow
 # Pre-compile known difficult files first (MSVC 14.40+/Boost 1.89 compatibility)
 # These files have had std::min ambiguity or boost::hash_value issues.
 # Compiling them first gives fast feedback before the full ~2000 file build.
+# Only .cpp files — hpp files are tested via their includers
 $difficultFiles = @(
-    "3rdparty/ORE/QuantExt/qle/models/piecewiseconstanthelper.hpp"
     "3rdparty/ORE/QuantExt/qle/math/differentialevolution_mt.cpp"
+    "3rdparty/ORE/QuantExt/qle/models/lgmconvolutionsolver2.cpp"
     "3rdparty/ORE/OREAnalytics/orea/engine/saccrtradedata.cpp"
-    "3rdparty/ORE/QuantLib/ql/math/array.hpp"
+    "3rdparty/ORE/OREData/ored/marketdata/yieldcurve.cpp"
 )
 
 # Find obj targets for difficult files and compile them first
