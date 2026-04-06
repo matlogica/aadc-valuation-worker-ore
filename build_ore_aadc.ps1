@@ -171,43 +171,83 @@ if ($sampleLib) {
     Write-Host "  [WARN] Could not detect Boost compiler tag." -ForegroundColor Yellow
 }
 
-# Detect current compiler's vc tag for comparison
-$expectedVcTag = "vc143" # default
-try {
-    $clText = cmd /c "cl 2>&1"
-    if ($clText -match "Version (\d+)\.(\d+)") {
-        $clMinor = [int]$Matches[2]
-        $expectedVcTag = if ($clMinor -ge 40) { "vc144" } elseif ($clMinor -ge 30) { "vc143" } else { "vc142" }
+# Detect current compiler's vc tag
+$expectedVcTag = ""
+if ($Toolset) {
+    $tsMinor = [int]($Toolset.Split('.')[1])
+    $expectedVcTag = if ($tsMinor -ge 40) { "vc144" } elseif ($tsMinor -ge 30) { "vc143" } else { "vc142" }
+} else {
+    # Parse from cl.exe output
+    $clFullOutput = cmd /c "cl 2>&1" | Out-String
+    if ($clFullOutput -match "Version \d+\.(\d+)") {
+        $tsMinor = [int]$Matches[1]
+        $expectedVcTag = if ($tsMinor -ge 40) { "vc144" } elseif ($tsMinor -ge 30) { "vc143" } else { "vc142" }
     }
-} catch {}
+}
+if ($expectedVcTag) {
+    Write-Host "  Compiler vc tag: $expectedVcTag" -ForegroundColor Green
+}
+
+# Helper: build Boost for current toolset
+function Build-BoostLibs {
+    param([string]$BoostDir, [string[]]$Components)
+    Write-Host "  Building Boost ($($Components.Count) components)..." -ForegroundColor Cyan
+    Set-Location $BoostDir
+    if (-not (Test-Path "b2.exe")) {
+        Write-Host "  Bootstrapping..." -ForegroundColor Yellow
+        & .\bootstrap.bat | Out-Null
+    }
+    $withArgs = ($Components | ForEach-Object { "--with-$_" }) -join " "
+    $cmd = ".\b2.exe $withArgs toolset=msvc address-model=64 link=static,shared runtime-link=shared variant=release threading=multi --stagedir=stage -j$env:NUMBER_OF_PROCESSORS stage"
+    Write-Host "  $cmd" -ForegroundColor Gray
+    Invoke-Expression $cmd
+    Set-Location $buildDir
+}
+
+# Check if Boost libs match compiler, rebuild if needed
+$needBoostBuild = $false
+$boostComponents = @("filesystem", "thread", "serialization", "timer", "log", "chrono", "atomic", "iostreams", "regex", "date_time", "system")
 
 # Check toolset compatibility
-if ($boostCompiler -and $boostCompiler -ne "-$expectedVcTag") {
+if ($boostCompiler -and $expectedVcTag -and $boostCompiler -ne "-$expectedVcTag") {
     $boostVcTag = $boostCompiler.TrimStart('-')
-    Write-Host "  [WARN] Boost built with $boostVcTag but compiler is $expectedVcTag (MSVC $clVer)" -ForegroundColor Yellow
-    Write-Host "  This may work (ABI compatible) but auto-link pragmas may fail." -ForegroundColor Yellow
-    Write-Host "" -ForegroundColor Yellow
-    Write-Host "  To build Boost for current toolset, run from VS dev prompt:" -ForegroundColor Yellow
-    Write-Host "    cd $BoostRoot" -ForegroundColor Gray
-    Write-Host "    bootstrap.bat" -ForegroundColor Gray
-    Write-Host "    b2 --with-filesystem --with-system --with-thread --with-chrono --with-atomic --with-serialization --with-timer --with-log --with-iostreams --with-date_time --with-regex address-model=64 link=static,shared variant=release threading=multi --stagedir=stage -j%NUMBER_OF_PROCESSORS% stage" -ForegroundColor Gray
-    Write-Host ""
-    $answer = Read-Host "  Continue anyway? (y/N)"
-    if ($answer -ne "y" -and $answer -ne "Y") { exit 1 }
+    Write-Host "  [WARN] Boost libs are $boostVcTag but compiler is $expectedVcTag" -ForegroundColor Yellow
+    $answer = Read-Host "  Rebuild Boost for $expectedVcTag? (Y/n)"
+    if ($answer -ne "n" -and $answer -ne "N") {
+        $needBoostBuild = $true
+    }
 }
 
 # Check required components
-$requiredLibs = @("filesystem", "thread", "serialization", "timer", "log", "chrono", "atomic", "iostreams", "regex", "date_time", "system")
 $missing = @()
-foreach ($lib in $requiredLibs) {
+foreach ($lib in $boostComponents) {
     $found = Get-ChildItem $boostLibDir -Filter "*boost_$lib*" -ErrorAction SilentlyContinue
     if (-not $found) { $missing += $lib }
 }
 if ($missing.Count -gt 0) {
-    Write-Host "  [ERROR] Missing Boost libraries: $($missing -join ', ')" -ForegroundColor Red
-    Write-Host "" -ForegroundColor Yellow
-    Write-Host "  Build Boost from VS Developer prompt:" -ForegroundColor Yellow
-    Write-Host "    cd $BoostRoot" -ForegroundColor Gray
+    Write-Host "  Missing Boost libraries: $($missing -join ', ')" -ForegroundColor Yellow
+    $needBoostBuild = $true
+}
+
+# Build Boost if needed
+if ($needBoostBuild) {
+    Build-BoostLibs -BoostDir $BoostRoot -Components $boostComponents
+    # Re-detect compiler tag
+    $sampleLib = Get-ChildItem $boostLibDir -Filter "libboost_filesystem-vc*-mt-x64-*.lib" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($sampleLib -and $sampleLib.Name -match "vc(\d+)-") {
+        $boostCompiler = "-vc$($Matches[1])"
+        Write-Host "  Boost libs rebuilt: $boostCompiler" -ForegroundColor Green
+    }
+}
+
+# Final check
+$missing = @()
+foreach ($lib in $boostComponents) {
+    $found = Get-ChildItem $boostLibDir -Filter "*boost_$lib*" -ErrorAction SilentlyContinue
+    if (-not $found) { $missing += $lib }
+}
+if ($missing.Count -gt 0) {
+    Write-Host "  [ERROR] Still missing: $($missing -join ', ')" -ForegroundColor Red
     Write-Host "    bootstrap.bat" -ForegroundColor Gray
     $withArgs = ($missing | ForEach-Object { "--with-$_" }) -join " "
     Write-Host "    b2 $withArgs address-model=64 link=static,shared variant=release threading=multi --stagedir=stage -j%NUMBER_OF_PROCESSORS% stage" -ForegroundColor Gray
