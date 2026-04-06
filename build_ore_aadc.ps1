@@ -170,7 +170,7 @@ if ($allBoostLibs) {
     }
     $vcTags = $vcTags | Select-Object -Unique | Sort-Object -Descending
     # Pick the one matching expectedVcTag, or latest
-    $picked = $vcTags | Where-Object { "vc$_" -eq $expectedVcTag } | Select-Object -First 1
+    $picked = $vcTags | Where-Object { "vc$_" -eq $expectedVcTag -or "vc$_".StartsWith($expectedVcTag) } | Select-Object -First 1
     if (-not $picked) { $picked = $vcTags | Select-Object -First 1 }
     if ($picked) {
         $boostCompiler = "-vc$picked"
@@ -228,7 +228,7 @@ $needBoostBuild = $false
 $boostComponents = @("filesystem", "thread", "serialization", "timer", "log", "chrono", "atomic", "iostreams", "regex", "date_time")
 
 # Check toolset compatibility
-if ($boostCompiler -and $expectedVcTag -and $boostCompiler -ne "-$expectedVcTag") {
+if ($boostCompiler -and $expectedVcTag -and -not $boostCompiler.StartsWith("-$expectedVcTag")) {
     $boostVcTag = $boostCompiler.TrimStart('-')
     $targetTag = if ($expectedVcTag) { $expectedVcTag } else { "current toolset" }
     Write-Host "  [WARN] Boost libs are $boostVcTag but compiler is $targetTag" -ForegroundColor Yellow
