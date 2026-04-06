@@ -305,6 +305,7 @@ $cmakeArgs = @(
     "-DCMAKE_BUILD_TYPE=Release"
     "-DCMAKE_C_COMPILER=cl"
     "-DCMAKE_CXX_COMPILER=cl"
+    "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY"
     "-DAADC_ROOT=$aadcRoot"
     "-DBUILD_SHARED_LIBS=$sharedLibs"
     "-DBUILD_ORE_TESTS=OFF"
