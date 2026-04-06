@@ -172,10 +172,14 @@ if ($sampleLib) {
 }
 
 # Detect current compiler's vc tag for comparison
-$clVer = (cl 2>&1 | Out-String) -replace '[\r\n]','' -replace '.*Version (\d+\.\d+).*','$1'
-$clMajor = [int]($clVer.Split('.')[0])
-$clMinor = [int]($clVer.Split('.')[1])
-$expectedVcTag = if ($clMinor -ge 40) { "vc144" } elseif ($clMinor -ge 30) { "vc143" } else { "vc142" }
+$expectedVcTag = "vc143" # default
+try {
+    $clText = cmd /c "cl 2>&1"
+    if ($clText -match "Version (\d+)\.(\d+)") {
+        $clMinor = [int]$Matches[2]
+        $expectedVcTag = if ($clMinor -ge 40) { "vc144" } elseif ($clMinor -ge 30) { "vc143" } else { "vc142" }
+    }
+} catch {}
 
 # Check toolset compatibility
 if ($boostCompiler -and $boostCompiler -ne "-$expectedVcTag") {
