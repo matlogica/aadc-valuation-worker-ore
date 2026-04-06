@@ -330,6 +330,38 @@ Write-Host "[OK] Configured." -ForegroundColor Green
 Write-Host ""
 Write-Host "[5] Building..." -ForegroundColor Yellow
 
+# Pre-compile known difficult files first (MSVC 14.40+/Boost 1.89 compatibility)
+# These files have had std::min ambiguity or boost::hash_value issues.
+# Compiling them first gives fast feedback before the full ~2000 file build.
+$difficultFiles = @(
+    "3rdparty/ORE/QuantExt/qle/models/piecewiseconstanthelper.hpp"
+    "3rdparty/ORE/QuantExt/qle/math/differentialevolution_mt.cpp"
+    "3rdparty/ORE/OREAnalytics/orea/engine/saccrtradedata.cpp"
+    "3rdparty/ORE/QuantLib/ql/math/array.hpp"
+)
+
+# Find obj targets for difficult files and compile them first
+$objTargets = @()
+foreach ($src in $difficultFiles) {
+    $basename = [System.IO.Path]::GetFileNameWithoutExtension($src)
+    $obj = ninja -t targets all 2>$null | Select-String "$basename\.cpp\.obj" | Select-Object -First 1
+    if ($obj) { $objTargets += ($obj -split ':')[0].Trim() }
+}
+
+if ($objTargets.Count -gt 0) {
+    Write-Host "  Pre-compiling $($objTargets.Count) known difficult files..." -ForegroundColor Yellow
+    foreach ($obj in $objTargets) {
+        Write-Host "    $obj" -ForegroundColor Gray
+    }
+    & ninja $objTargets
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "[FAILED] Difficult files failed to compile. Fix errors above before full build." -ForegroundColor Red
+        exit 1
+    }
+    Write-Host "  [OK] Difficult files compile clean." -ForegroundColor Green
+}
+
+# Full build
 & cmake --build . -j $env:NUMBER_OF_PROCESSORS
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[FAILED] Build failed." -ForegroundColor Red
