@@ -27,6 +27,7 @@
 
 #include <orea/app/initbuilders.hpp>
 #include <orea/scenario/sensitivityscenariodata.hpp>
+#include <ored/utilities/log.hpp>
 #include <ored/utilities/xmlutils.hpp>
 
 #include <ql/time/date.hpp>
@@ -149,6 +150,12 @@ int main(int argc, char* argv[]) {
 
     printBanner();
     Timer totalTimer;
+
+    // Initialize ORE logging so library-internal LOG/WLOG/ALOG messages are visible
+    ore::data::Log::instance().registerLogger(
+        QuantLib::ext::make_shared<ore::data::StderrLogger>());
+    ore::data::Log::instance().setMask(15);
+    ore::data::Log::instance().switchOn();
 
     try {
         // --- Change working directory if requested ---

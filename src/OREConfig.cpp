@@ -206,6 +206,17 @@ void OREConfig::fromOreXml(const std::string& oreXmlPath) {
                         loadSimMarketParams(smPath.string());
                     }
                 }
+
+                // Load per-analytic pricing engine (fallback if not in Setup)
+                if (!pricingEngineData_) {
+                    std::string engFile = getParameter(analytic, "pricingEnginesFile", "");
+                    if (!engFile.empty()) {
+                        boost::filesystem::path engPath = analyticBasePath / engFile;
+                        if (boost::filesystem::exists(engPath)) {
+                            loadPricingEngine(engPath.string());
+                        }
+                    }
+                }
                 break;
             }
         }
