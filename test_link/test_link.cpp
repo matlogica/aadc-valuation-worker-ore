@@ -1,12 +1,32 @@
-// Minimal AADC link test — verifies AADC DLL links without Boost auto-link issues
+// Minimal AADC + Boost link test
+// Verifies: AADC DLL links, Boost thread/filesystem link, no auto-link issues
 #include <aadc/idouble.h>
 #include <aadc/aadc.h>
+#include <boost/thread.hpp>
+#include <boost/filesystem.hpp>
 #include <iostream>
+#include <atomic>
+
+std::atomic<double> threadResult{0.0};
+
+void threadFunc() {
+    idouble x(7.0);
+    threadResult.store(x.val * x.val);
+}
 
 int main() {
+    // Test Boost.Thread with idouble
+    boost::thread t(threadFunc);
+    t.join();
+    std::cout << "Boost.Thread: 7*7 = " << threadResult.load() << " (expected 49)" << std::endl;
+
+    // Test Boost.Filesystem
+    auto cwd = boost::filesystem::current_path();
+    std::cout << "Boost.Filesystem: cwd = " << cwd << std::endl;
+
     idouble x(3.14);
     std::cout << "idouble value: " << x.val << std::endl;
-    std::cout << "AADC link OK" << std::endl;
+    std::cout << "AADC + Boost link OK" << std::endl;
 
     // Test recording
     auto kernel = std::make_shared<aadc::AADCFunctions<__m256d>>();

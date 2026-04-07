@@ -374,6 +374,22 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-Host "[OK] Build succeeded." -ForegroundColor Green
 
+# ─── Verify BOOST_ALL_NO_LIB ────────────────────────────────────────────────
+$ccJson = Join-Path $buildDir "compile_commands.json"
+if (Test-Path $ccJson) {
+    $commands = Get-Content $ccJson | ConvertFrom-Json
+    $total = $commands.Count
+    $withMacro = ($commands | Where-Object { $_.command -match "BOOST_ALL_NO_LIB" }).Count
+    $missing = $total - $withMacro
+    if ($missing -gt 0) {
+        Write-Host "  [WARN] $missing / $total compile commands missing BOOST_ALL_NO_LIB" -ForegroundColor Yellow
+        $commands | Where-Object { $_.command -notmatch "BOOST_ALL_NO_LIB" } |
+            Select-Object -First 3 | ForEach-Object { Write-Host "    $($_.file)" -ForegroundColor Gray }
+    } else {
+        Write-Host "  [OK] BOOST_ALL_NO_LIB in all $total compile commands" -ForegroundColor Green
+    }
+}
+
 # ─── Verify ──────────────────────────────────────────────────────────────────
 Write-Host ""
 $exePath = Join-Path $buildDir "ore-aadc.exe"
