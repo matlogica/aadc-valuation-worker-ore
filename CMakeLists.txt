@@ -102,6 +102,9 @@ target_link_libraries(ore-aadc PRIVATE
     aadc_valuation_ore
     Boost::filesystem
 )
+if(MSVC)
+    target_link_options(ore-aadc PRIVATE /MANIFEST:NO)
+endif()
 target_compile_options(ore-aadc PRIVATE ${AADC_AVX2_FLAG})
 target_include_directories(ore-aadc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
