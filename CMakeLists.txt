@@ -95,6 +95,10 @@ if(ORE_FOUND)
     )
 endif()
 
+# ─── Precompiled header (experimental) ──────────────────────────────────────
+# Use -DUSE_PCH=ON with absolute AADC_ROOT to enable.
+option(USE_PCH "Use precompiled headers for faster builds" OFF)
+
 # ─── ore-aadc application ───────────────────────────────────────────────────
 find_package(Boost REQUIRED COMPONENTS filesystem)
 add_executable(ore-aadc src/ore_aadc_app.cpp)
