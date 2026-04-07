@@ -159,28 +159,35 @@ if (-not (Test-Path $boostLibDir)) {
     exit 1
 }
 
-# Detect Boost compiler tag (prefer matching expectedVcTag if multiple exist)
-$boostCompiler = ""
+# Detect available Boost compiler tags
 $allBoostLibs = Get-ChildItem $boostLibDir -Filter "libboost_filesystem-vc*-mt-x64-*.lib" -ErrorAction SilentlyContinue
+$vcTags = @()
 if ($allBoostLibs) {
-    # Collect all vc tags present
-    $vcTags = @()
     foreach ($lib in $allBoostLibs) {
         if ($lib.Name -match "vc(\d+)-") { $vcTags += $Matches[1] }
     }
-    $vcTags = $vcTags | Select-Object -Unique | Sort-Object -Descending
-    # Pick the one matching expectedVcTag, or latest
-    $picked = $vcTags | Where-Object { "vc$_" -eq $expectedVcTag -or "vc$_".StartsWith($expectedVcTag) } | Select-Object -First 1
-    if (-not $picked) { $picked = $vcTags | Select-Object -First 1 }
-    if ($picked) {
-        $boostCompiler = "-vc$picked"
-        Write-Host "  Boost libs: $boostCompiler (available: $($vcTags -join ', '))" -ForegroundColor Green
-    }
-} else {
-    Write-Host "  [WARN] Could not detect Boost compiler tag." -ForegroundColor Yellow
+    $vcTags = $vcTags | Select-Object -Unique | Sort-Object
+    Write-Host "  Available Boost vc tags: $($vcTags -join ', ')" -ForegroundColor Gray
 }
 
-# Detect current compiler's vc tag
+# Always use vc143 for maximum compatibility (works with 14.29-14.44 compilers)
+$hasVc143 = $vcTags | Where-Object { $_ -eq "143" -or $_.StartsWith("143") }
+if ($hasVc143) {
+    $boostCompiler = "-vc143"
+    Write-Host "  Using: -vc143 (recommended for AADC compatibility)" -ForegroundColor Green
+} else {
+    # No vc143 — pick best available
+    $picked = $vcTags | Select-Object -First 1
+    if ($picked) {
+        $boostCompiler = "-vc$picked"
+        Write-Host "  [WARN] No vc143 Boost libs found. Using: -vc$picked" -ForegroundColor Yellow
+        Write-Host "  For best compatibility, build Boost with vc143 toolset." -ForegroundColor Yellow
+    } else {
+        Write-Host "  [WARN] No Boost compiler tag detected." -ForegroundColor Yellow
+    }
+}
+
+# Detect current compiler's vc tag (informational)
 $expectedVcTag = ""
 if ($Toolset) {
     $tsMinor = [int]($Toolset.Split('.')[1])
@@ -227,14 +234,10 @@ $needBoostBuild = $false
 # system is header-only since Boost 1.69
 $boostComponents = @("filesystem", "thread", "serialization", "timer", "log", "chrono", "atomic", "iostreams", "regex", "date_time")
 
-# Check toolset compatibility
-if ($boostCompiler -and $expectedVcTag -and -not $boostCompiler.StartsWith("-$expectedVcTag")) {
-    $boostVcTag = $boostCompiler.TrimStart('-')
-    $targetTag = if ($expectedVcTag) { $expectedVcTag } else { "current toolset" }
-    Write-Host "  [WARN] Boost libs are $boostVcTag but compiler is $targetTag" -ForegroundColor Yellow
-    $answer = Read-Host "  Rebuild Boost for $targetTag? (Y/n)"
-    if ($answer -ne "n" -and $answer -ne "N") {
-        $needBoostBuild = $true
+# Info: show compiler vs Boost tag
+if ($expectedVcTag -and $boostCompiler) {
+    if ($boostCompiler -eq "-vc143" -and $expectedVcTag -ne "vc143") {
+        Write-Host "  Note: compiler is $expectedVcTag, using vc143 Boost libs (ABI compatible)" -ForegroundColor Cyan
     }
 }
 
