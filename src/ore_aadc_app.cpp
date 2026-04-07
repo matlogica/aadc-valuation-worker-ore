@@ -151,10 +151,9 @@ int main(int argc, char* argv[]) {
     printBanner();
     Timer totalTimer;
 
-    // Initialize ORE logging — stderr + file
-    ore::data::Log::instance().registerLogger(
-        QuantLib::ext::make_shared<ore::data::StderrLogger>());
-    ore::data::Log::instance().setMask(15);
+    // Initialize ORE logging — file only (no stderr spam)
+    // Stderr logger disabled — all ORE logs go to Output/log.txt
+    ore::data::Log::instance().setMask(0);
     ore::data::Log::instance().switchOn();
 
     try {
