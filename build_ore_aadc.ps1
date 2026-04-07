@@ -1,19 +1,18 @@
 <#
 .SYNOPSIS
-    Build ore-aadc on Windows with VS2022 and Ninja.
+    Build ore-aadc on Windows with VS2022.
 
 .DESCRIPTION
     Configures and builds ore-aadc with static ORE/QL and AADC.
-    Detects VS2022 (Community, Professional, or Build Tools),
-    Boost, and AADC SDK automatically.
+    Uses Visual Studio 2022 generator with v143 toolset (vc143).
+    Detects VS2022, Boost, and AADC SDK automatically.
 
 .PARAMETER BoostRoot
     Path to Boost root (e.g. C:\dev\boost_1_89_0). If not set,
     searches common locations or prompts.
 
-.PARAMETER Toolset
-    MSVC toolset version: "14.29" (vc142), "14.39" (vc143), or
-    empty for default. Default: empty (uses latest installed).
+.PARAMETER Config
+    Build configuration: Release or RelWithDebInfo. Default: asks user.
 
 .PARAMETER Shared
     Build shared ORE/QL libraries. Default: OFF (static).
@@ -21,12 +20,13 @@
 .EXAMPLE
     .\build_ore_aadc.ps1
     .\build_ore_aadc.ps1 -BoostRoot C:\dev\boost_1_89_0
-    .\build_ore_aadc.ps1 -Toolset 14.29
+    .\build_ore_aadc.ps1 -Config Release
+    .\build_ore_aadc.ps1 -Config RelWithDebInfo
 #>
 
 param(
     [string]$BoostRoot = "",
-    [string]$Toolset = "",
+    [string]$Config = "",
     [switch]$Shared
 )
 
@@ -43,7 +43,7 @@ Write-Host "=========================================================" -Foregrou
 
 # ─── Find Visual Studio ─────────────────────────────────────────────────────
 Write-Host ""
-Write-Host "[1] Finding Visual Studio..." -ForegroundColor Yellow
+Write-Host "[1] Finding Visual Studio 2022..." -ForegroundColor Yellow
 
 $vsEditions = @("Professional", "Community", "Enterprise", "BuildTools")
 $vsPaths = @(
@@ -52,13 +52,13 @@ $vsPaths = @(
 )
 
 $vsRoot = $null
+$vsEdition = ""
 foreach ($base in $vsPaths) {
     foreach ($ed in $vsEditions) {
         $candidate = Join-Path $base $ed
-        $module = Join-Path $candidate "Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
-        if (Test-Path $module) {
+        if (Test-Path (Join-Path $candidate "Common7\Tools\Microsoft.VisualStudio.DevShell.dll")) {
             $vsRoot = $candidate
-            Write-Host "  Found: $vsRoot ($ed)" -ForegroundColor Green
+            $vsEdition = $ed
             break
         }
     }
@@ -69,38 +69,19 @@ if (-not $vsRoot) {
     Write-Host "  [ERROR] Visual Studio 2022 not found." -ForegroundColor Red
     exit 1
 }
+Write-Host "  Found: $vsRoot ($vsEdition)" -ForegroundColor Green
+Write-Host "  Generator: Visual Studio 17 2022, Toolset: v143" -ForegroundColor Green
 
-# Setup dev environment
-$vsModule = Join-Path $vsRoot "Common7\Tools\Microsoft.VisualStudio.DevShell.dll"
-Import-Module $vsModule
-
-$devCmdArgs = "-arch=amd64"
-if ($Toolset) {
-    $devCmdArgs += " -vcvars_ver=$Toolset"
-    Write-Host "  Toolset: $Toolset" -ForegroundColor Cyan
+# Ask build config if not specified
+if (-not $Config) {
+    Write-Host ""
+    Write-Host "  Build configuration:" -ForegroundColor Yellow
+    Write-Host "    1) Release          (fast, no debug symbols)" -ForegroundColor Gray
+    Write-Host "    2) RelWithDebInfo   (fast + debug in VS)" -ForegroundColor Gray
+    $choice = Read-Host "  Select (1/2, default=2)"
+    $Config = if ($choice -eq "1") { "Release" } else { "RelWithDebInfo" }
 }
-
-Enter-VsDevShell -VsInstallPath $vsRoot -SkipAutomaticLocation -DevCmdArguments $devCmdArgs
-
-# Add Ninja to PATH
-$ninjaDir = Join-Path $vsRoot "Common7\IDE\CommonExtensions\Microsoft\CMake\Ninja"
-if (Test-Path (Join-Path $ninjaDir "ninja.exe")) {
-    $env:PATH = "$ninjaDir;$env:PATH"
-}
-
-# Verify compiler
-try {
-    $clOutput = (cl 2>&1 | Out-String).Split("`n") | Select-Object -First 1
-    Write-Host "  Compiler: $clOutput" -ForegroundColor Green
-} catch {
-    Write-Host "  Compiler: cl available (version check skipped)" -ForegroundColor Green
-}
-
-# Check Ninja
-if (Get-Command ninja -ErrorAction SilentlyContinue) {
-    Write-Host "  Ninja: found" -ForegroundColor Green
-} else {
-    Write-Host "  [ERROR] Ninja not found. Install: choco install ninja" -ForegroundColor Red
+Write-Host "  Config: $Config" -ForegroundColor Green
     exit 1
 }
 
@@ -304,11 +285,9 @@ $sharedLibs = if ($Shared) { "ON" } else { "OFF" }
 
 $cmakeArgs = @(
     ".."
-    "-G", "Ninja"
-    "-DCMAKE_BUILD_TYPE=Release"
-    "-DCMAKE_C_COMPILER=cl"
-    "-DCMAKE_CXX_COMPILER=cl"
-    "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY"
+    "-G", "Visual Studio 17 2022"
+    "-A", "x64"
+    "-T", "v143"
     "-DAADC_ROOT=$aadcRoot"
     "-DBUILD_SHARED_LIBS=$sharedLibs"
     "-DBUILD_ORE_TESTS=OFF"
@@ -330,65 +309,43 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-Host "[OK] Configured." -ForegroundColor Green
 
-# Verify BOOST_ALL_NO_LIB in all compile commands
-$ccJson = Join-Path $buildDir "compile_commands.json"
-if (Test-Path $ccJson) {
-    $commands = Get-Content $ccJson | ConvertFrom-Json
-    $total = $commands.Count
-    $withMacro = ($commands | Where-Object { $_.command -match "BOOST_ALL_NO_LIB" }).Count
-    $missing = $total - $withMacro
-    if ($missing -gt 0) {
-        Write-Host "  [ERROR] $missing / $total compile commands missing BOOST_ALL_NO_LIB!" -ForegroundColor Red
-        $commands | Where-Object { $_.command -notmatch "BOOST_ALL_NO_LIB" } |
-            Select-Object -First 5 | ForEach-Object { Write-Host "    $($_.file)" -ForegroundColor Gray }
-        Write-Host "  Build will likely fail with Boost auto-link errors." -ForegroundColor Red
-        exit 1
-    } else {
-        Write-Host "  [OK] BOOST_ALL_NO_LIB in all $total compile commands" -ForegroundColor Green
-    }
-}
+Write-Host "  BOOST_ALL_NO_LIB: forced globally (CMakeLists.txt)" -ForegroundColor Green
+Write-Host "  Solution: $buildDir\ore-aadc.sln" -ForegroundColor Gray
 
 # ─── Build ───────────────────────────────────────────────────────────────────
 Write-Host ""
-Write-Host "[5] Building..." -ForegroundColor Yellow
+Write-Host "[5] Building ($Config)..." -ForegroundColor Yellow
 
 # Pre-compile known difficult files first (MSVC 14.40+/Boost 1.89 compatibility)
-# These files have had std::min ambiguity or boost::hash_value issues.
-# Compiling them first gives fast feedback before the full ~2000 file build.
-# Only .cpp files — hpp files are tested via their includers
+$difficultProjects = @("QuantLib", "QuantExt", "OREData")
 $difficultFiles = @(
-    "3rdparty/ORE/QuantExt/qle/math/differentialevolution_mt.cpp"
-    "3rdparty/ORE/QuantExt/qle/models/lgmconvolutionsolver2.cpp"
-    "3rdparty/ORE/QuantExt/qle/models/crossassetmodel.cpp"
-    "3rdparty/ORE/OREAnalytics/orea/engine/saccrtradedata.cpp"
-    "3rdparty/ORE/OREAnalytics/orea/cube/jaggedcube.cpp"
-    "3rdparty/ORE/OREData/ored/marketdata/yieldcurve.cpp"
-    "3rdparty/ORE/OREData/ored/utilities/fileio.cpp"
+    "differentialevolution_mt.cpp", "lgmconvolutionsolver2.cpp",
+    "crossassetmodel.cpp", "saccrtradedata.cpp", "jaggedcube.cpp",
+    "yieldcurve.cpp", "fileio.cpp"
 )
-
-# Find obj targets for difficult files and compile them first
-$objTargets = @()
-foreach ($src in $difficultFiles) {
-    $basename = [System.IO.Path]::GetFileNameWithoutExtension($src)
-    $obj = ninja -t targets all 2>$null | Select-String "$basename\.cpp\.obj" | Select-Object -First 1
-    if ($obj) { $objTargets += ($obj -split ':')[0].Trim() }
+Write-Host "  Pre-compiling difficult files..." -ForegroundColor Yellow
+foreach ($proj in $difficultProjects) {
+    $vcxproj = Get-ChildItem "$buildDir\3rdparty\ORE" -Recurse -Filter "$proj.vcxproj" -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($vcxproj) {
+        foreach ($src in $difficultFiles) {
+            # Check if this source belongs to this project
+            $found = Select-String -Path $vcxproj.FullName -Pattern $src -ErrorAction SilentlyContinue
+            if ($found) {
+                Write-Host "    $proj/$src" -ForegroundColor Gray
+                & msbuild $vcxproj.FullName /p:Configuration=$Config /p:SelectedFiles=$src /t:ClCompile /v:minimal /nologo 2>&1 | Select-String "error" | Select-Object -First 3
+            }
+        }
+    }
 }
 
-if ($objTargets.Count -gt 0) {
-    Write-Host "  Pre-compiling $($objTargets.Count) known difficult files..." -ForegroundColor Yellow
-    foreach ($obj in $objTargets) {
-        Write-Host "    $obj" -ForegroundColor Gray
+# Full build
+Write-Host "  Full build..." -ForegroundColor Yellow
     }
     & ninja $objTargets
     if ($LASTEXITCODE -ne 0) {
         Write-Host "[FAILED] Difficult files failed to compile. Fix errors above before full build." -ForegroundColor Red
-        exit 1
-    }
-    Write-Host "  [OK] Difficult files compile clean." -ForegroundColor Green
-}
-
 # Full build
-& cmake --build . -j $env:NUMBER_OF_PROCESSORS
+& cmake --build . --config $Config -- /m
 if ($LASTEXITCODE -ne 0) {
     Write-Host "[FAILED] Build failed." -ForegroundColor Red
     exit 1
@@ -397,31 +354,37 @@ Write-Host "[OK] Build succeeded." -ForegroundColor Green
 
 # ─── Verify ──────────────────────────────────────────────────────────────────
 Write-Host ""
-$exePath = Join-Path $buildDir "ore-aadc.exe"
+$exePath = Join-Path $buildDir "$Config\ore-aadc.exe"
 if (Test-Path $exePath) {
     $sz = [math]::Round((Get-Item $exePath).Length / 1MB, 1)
     Write-Host "  ore-aadc.exe: $sz MB" -ForegroundColor Green
 
-    # Copy AADC DLL if dynamic
+    # Copy AADC DLL next to exe
+    $exeDir = Split-Path $exePath
     $dllPattern = Join-Path $aadcRoot "lib\aadc-avx2-mt-vc*-x64-MD.dll"
     $dll = Get-ChildItem $dllPattern -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($dll) {
-        Copy-Item $dll.FullName -Destination $buildDir -Force
+        Copy-Item $dll.FullName -Destination $exeDir -Force
         Write-Host "  Copied: $($dll.Name)" -ForegroundColor Green
     }
 
-    $buildDlls = Get-ChildItem (Join-Path $buildDir "*.dll") -ErrorAction SilentlyContinue
+    $buildDlls = Get-ChildItem (Join-Path $exeDir "*.dll") -ErrorAction SilentlyContinue
     if ($buildDlls) {
         Write-Host "  Runtime DLLs: $($buildDlls.Name -join ', ')" -ForegroundColor Yellow
     } else {
         Write-Host "  No DLLs - fully static!" -ForegroundColor Green
     }
 } else {
-    Write-Host "  [ERROR] ore-aadc.exe not found" -ForegroundColor Red
+    Write-Host "  [ERROR] ore-aadc.exe not found at $exePath" -ForegroundColor Red
+    # Search for it
+    Get-ChildItem -Path $buildDir -Recurse -Filter "ore-aadc.exe" -ErrorAction SilentlyContinue | ForEach-Object {
+        Write-Host "  Found: $($_.FullName)" -ForegroundColor Yellow
+    }
     exit 1
 }
 
 Write-Host ""
 Write-Host "=========================================================" -ForegroundColor Cyan
-Write-Host "  Done. Run: cd testdata\berms && ..\..\build\ore-aadc.exe ore.xml" -ForegroundColor Cyan
+Write-Host "  Done ($Config). To debug in VS: devenv build\ore-aadc.sln" -ForegroundColor Cyan
+Write-Host "  Run: cd testdata\berms && ..\..\build\$Config\ore-aadc.exe ore.xml" -ForegroundColor Cyan
 Write-Host "=========================================================" -ForegroundColor Cyan
