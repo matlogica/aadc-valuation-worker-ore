@@ -260,13 +260,23 @@ int main(int argc, char* argv[]) {
 
         cout << "      Compute time: " << fixed << setprecision(1) << stepTimer.elapsed() << "s" << endl;
 
-        // Print NPVs
+        // Print NPVs + diagnostics
         cout << endl;
         cout << "      Trade NPVs (" << config->baseCurrency() << "):" << endl;
+        bool anyZero = false;
         for (size_t i = 0; i < allTradeIds.size(); ++i) {
             string tid = worker.getTradeStringId(allTradeIds[i]);
+            if (abs(prices[i]) < 1e-10) anyZero = true;
             cout << "        " << setw(30) << left << tid
                  << right << fixed << setprecision(2) << prices[i] << endl;
+        }
+        if (anyZero) {
+            cout << endl;
+            cout << "  [WARN] Some trade NPVs are zero after forward replay!" << endl;
+            cout << "  This usually means the tape was severed during recording." << endl;
+            cout << "  Check: active-to-passive conversions above (lgmbuilder, piecewiseconstanthelper)" << endl;
+            cout << "  The recorded NPV (shown as [passive=X random=Y] during recording) should be non-zero." << endl;
+            cout << "  If random=N, the NPV is constant (not dependent on market inputs) -> zero sensitivity." << endl;
         }
 
         // --- Step 5: Write results ---
@@ -275,6 +285,28 @@ int main(int argc, char* argv[]) {
         stepTimer.reset();
 
         fs::create_directories(outputDir);
+
+        // Write AADC diagnostics log
+        {
+            string aadcLogPath = (outputDir / "log-ore-aadc.txt").string();
+            ofstream alog(aadcLogPath);
+            alog << "ore-aadc diagnostics" << endl;
+            alog << "Trades: " << allTradeIds.size() << endl;
+            for (size_t i = 0; i < allTradeIds.size(); ++i) {
+                string tid = worker.getTradeStringId(allTradeIds[i]);
+                alog << "  " << tid << " NPV=" << fixed << setprecision(8) << prices[i] << endl;
+                auto sensiIds = worker.getSensitivityIdsForTrade(allTradeIds[i]);
+                auto sensiVals = worker.getTradeSensitivityValues(allTradeIds[i]);
+                int nonZero = 0;
+                for (size_t j = 0; j < sensiIds.size(); ++j) {
+                    if (abs(sensiVals[j]) > 1e-15) nonZero++;
+                }
+                alog << "    sensitivities: " << nonZero << " non-zero / " << sensiIds.size() << " total" << endl;
+            }
+            alog << "Market inputs: " << worker.getMarketInputCount() << endl;
+            alog.close();
+            cout << "      AADC log: " << aadcLogPath << endl;
+        }
 
         DayCounter dc = Actual365Fixed();
         Date asof = Settings::instance().evaluationDate();

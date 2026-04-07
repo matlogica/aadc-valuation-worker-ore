@@ -196,12 +196,16 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
                         npv = npv * fxVal;
                     }
                 }
+                double npvPassive = npv.val;
+                bool npvIsRandom = CAAD_iVarIsRandom(&npv.val);
                 auto outputRef = npv.markAsOutput();
                 registry.outputs.push_back({tradeId, outputRef});
 
                 if (options_.verbose) {
-                    std::cout << "  NPV(" << tradeId << ") = " << npv
-                              << " " << baseCcy << std::endl;
+                    std::cout << "  NPV(" << tradeId << ") = " << npvPassive
+                              << " " << baseCcy
+                              << " [random=" << (npvIsRandom ? "Y" : "N") << "]"
+                              << std::endl;
                 }
             } catch (const std::exception& e) {
                 if (options_.verbose) {
@@ -333,12 +337,16 @@ OREKernelRecorder::recordImpl(
                     tradeFxRates_[tradeId] = fxVal.val;
                     npv = npv * fxVal;
                 }
+                double npvPassive = npv.val;
+                bool npvIsRandom = CAAD_iVarIsRandom(&npv.val);
                 auto outputRef = npv.markAsOutput();
                 registry.outputs.push_back({tradeId, outputRef});
 
                 if (options_.verbose) {
-                    std::cout << "  NPV(" << tradeId << ") = " << npv
-                              << " " << baseCcy << std::endl;
+                    std::cout << "  NPV(" << tradeId << ") = " << npvPassive
+                              << " " << baseCcy
+                              << " [random=" << (npvIsRandom ? "Y" : "N") << "]"
+                              << std::endl;
                 }
             } catch (const std::exception& e) {
                 if (options_.verbose) {
