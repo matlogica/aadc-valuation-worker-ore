@@ -17,16 +17,15 @@ int main() {
     auto res = b.markAsOutput();
     kernel->stopRecording();
 
-    aadc::AADCWorkSpace<__m256d> ws;
-    kernel->init(ws);
-    ws.setVal(arg, 3.0);
-    kernel->forward(ws);
-    double fwd = ws.valp(res)[0];
+    auto ws = kernel->createWorkSpace();
+    ws->setVal(arg, 3.0);
+    kernel->forward(*ws);
+    double fwd = ws->valp(res)[0];
     std::cout << "Forward: f(3) = " << fwd << " (expected 16)" << std::endl;
 
-    ws.setDiff(res, 1.0);
-    kernel->reverse(ws);
-    double adj = ws.diffp(arg)[0];
+    ws->setDiff(res, 1.0);
+    kernel->reverse(*ws);
+    double adj = ws->diffp(arg)[0];
     std::cout << "Adjoint: f'(3) = " << adj << " (expected 8)" << std::endl;
 
     return (fwd == 16.0 && adj == 8.0) ? 0 : 1;
