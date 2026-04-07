@@ -14,7 +14,7 @@ endif()
 # AVX2 flag: platform-aware
 if(MSVC)
     set(AADC_AVX2_FLAG /arch:AVX2)
-    add_compile_definitions(_USE_MATH_DEFINES)
+    add_compile_definitions(_USE_MATH_DEFINES BOOST_ALL_NO_LIB NOMINMAX)
 else()
     set(AADC_AVX2_FLAG -mavx2)
 endif()
