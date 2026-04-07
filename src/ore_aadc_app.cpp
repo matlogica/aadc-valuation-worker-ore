@@ -151,7 +151,7 @@ int main(int argc, char* argv[]) {
     printBanner();
     Timer totalTimer;
 
-    // Initialize ORE logging so library-internal LOG/WLOG/ALOG messages are visible
+    // Initialize ORE logging — stderr + file
     ore::data::Log::instance().registerLogger(
         QuantLib::ext::make_shared<ore::data::StderrLogger>());
     ore::data::Log::instance().setMask(15);
@@ -180,6 +180,14 @@ int main(int argc, char* argv[]) {
         fs::path inputBasePath = paths.inputPath.empty() ? basePath : basePath / paths.inputPath;
         fs::path outputDir = basePath / paths.outputPath;
         fs::path portfolioPath = inputBasePath / paths.portfolioFile;
+
+        // Setup file logging
+        fs::create_directories(outputDir);
+        string logPath = (outputDir / "log.txt").string();
+        ore::data::Log::instance().registerLogger(
+            QuantLib::ext::make_shared<ore::data::FileLogger>(logPath));
+        ore::data::Log::instance().setMask(255);
+        cout << "      Log: " << logPath << endl;
 
         // Register trade builders
         ore::analytics::initBuilders();

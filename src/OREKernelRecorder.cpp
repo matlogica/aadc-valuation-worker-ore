@@ -6,6 +6,7 @@
 #include "OREConfig.hpp"
 #include "AADCMarket.hpp"
 #include <AADCPricingWorkerT.hpp>
+#include <chrono>
 
 #include <aadc/computeblocks/KernelRunner.hpp>
 
@@ -95,6 +96,8 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
                 std::cout << options_.context << ": Building ScenarioSimMarket inside recording"
                           << " (config=" << simMarketConfig << ")..." << std::endl;
 
+            auto t0 = std::chrono::steady_clock::now();
+
             simMarket = QuantLib::ext::make_shared<AADCScenarioSimMarket>(
                 config_->market(),
                 ssmParams,
@@ -107,9 +110,12 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
                 /*allowPartialScenarios=*/false,
                 fallbackConfig);
 
+            auto t1 = std::chrono::steady_clock::now();
+            if (options_.verbose)
+                std::cout << options_.context << ": SimMarket built in "
+                          << std::chrono::duration<double>(t1-t0).count() << "s" << std::endl;
+
             // Mark all SimMarket spread quotes as AADC inputs.
-            // setValue(markedValue) triggers observer notification → curve cache invalidation.
-            // Next pricing call rebuilds interpolation with tracked values on tape.
             size_t nSimInputs = 0;
             for (const auto& [rfKey, quote] : simMarket->simData()) {
                 std::ostringstream oss;
@@ -121,9 +127,11 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
                 nSimInputs++;
             }
 
+            auto t2 = std::chrono::steady_clock::now();
             if (options_.verbose)
                 std::cout << options_.context << ": Marked " << nSimInputs
-                          << " SimMarket spread quotes as AADC inputs" << std::endl;
+                          << " SimMarket spread quotes as AADC inputs ("
+                          << std::chrono::duration<double>(t2-t1).count() << "s)" << std::endl;
 
             // Build EngineFactory with SimMarket for portfolio pricing
             auto aadcSimMarket = QuantLib::ext::make_shared<AADCMarket>(simMarket);
@@ -134,7 +142,17 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
                 config_->refDataManager(),
                 fallbackConfig);
 
+            auto t3 = std::chrono::steady_clock::now();
+            if (options_.verbose)
+                std::cout << options_.context << ": EngineFactory built ("
+                          << std::chrono::duration<double>(t3-t2).count() << "s)" << std::endl;
+
             parser.buildWithFactory(simEngineFactory, options_.context);
+
+            auto t4 = std::chrono::steady_clock::now();
+            if (options_.verbose)
+                std::cout << options_.context << ": Portfolio priced ("
+                          << std::chrono::duration<double>(t4-t3).count() << "s)" << std::endl;
             simMarket_ = simMarket;
             pricingMarket = simMarket;
             useSimMarketFx = true;
