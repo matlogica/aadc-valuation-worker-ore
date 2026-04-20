@@ -1,0 +1,149 @@
+# AADC Valuation Worker - ORE Backend
+cmake_minimum_required(VERSION 3.16)
+project(AADCValuationWorkerORE VERSION 1.0.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+# AVX2 flag: platform-aware
+if(MSVC)
+    set(AADC_AVX2_FLAG /arch:AVX2)
+    add_compile_definitions(_USE_MATH_DEFINES BOOST_ALL_NO_LIB NOMINMAX)
+else()
+    set(AADC_AVX2_FLAG -mavx2)
+endif()
+
+# ─── Core (brings in AADC, aadc_valuation_core targets) ─────────────────────
+set(BUILD_VALUATION_TESTS OFF CACHE BOOL "" FORCE)
+set(BUILD_VALUATION_PYTHON OFF CACHE BOOL "" FORCE)
+add_subdirectory(3rdparty/aadc-valuation-worker)
+
+# ─── ORE (QuantLib + QuantExt + OREData + OREAnalytics) ─────────────────────
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ORE/CMakeLists.txt")
+    # Disable ORE extras we don't need
+    set(ORE_BUILD_APP OFF CACHE BOOL "" FORCE)
+    set(ORE_BUILD_SWIG OFF CACHE BOOL "" FORCE)
+    set(ORE_BUILD_DOC OFF CACHE BOOL "" FORCE)
+    set(ORE_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(ORE_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    set(BUILD_TESTING OFF CACHE BOOL "" FORCE)
+    set(QL_BUILD_BENCHMARK OFF CACHE BOOL "" FORCE)
+    set(QL_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(QL_BUILD_TEST_SUITE OFF CACHE BOOL "" FORCE)
+
+    # Suppress ORE/QL install/export targets (they conflict with our aadc IMPORTED target)
+    macro(install)
+    endmacro()
+    macro(export)
+    endmacro()
+    add_subdirectory(3rdparty/ORE EXCLUDE_FROM_ALL)
+    macro(install)
+        _install(${ARGV})
+    endmacro()
+    macro(export)
+        _export(${ARGV})
+    endmacro()
+
+    # Enable AADC patches in QuantLib (idouble as Real, ibool, curveId, etc.)
+    target_compile_definitions(ql_library PUBLIC AADC_QL AADC_ALLOW_TO_PASSIVE_BOOL QL_USE_STD_SHARED_PTR)
+    target_compile_options(ql_library PUBLIC ${AADC_AVX2_FLAG})
+    target_link_libraries(ql_library PUBLIC aadc)
+    # AADC extensions (LevenbergMarquardt etc.) need Eigen
+    # Use vendored Eigen 3.4.0 (header-only, no build needed)
+    set(EIGEN_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/eigen)
+    if(NOT EXISTS "${EIGEN_INCLUDE_DIR}/Eigen/Dense")
+        message(FATAL_ERROR "Eigen not found at ${EIGEN_INCLUDE_DIR}. Run: git submodule update --init 3rdparty/eigen")
+    endif()
+    target_include_directories(ql_library SYSTEM PUBLIC ${EIGEN_INCLUDE_DIR})
+    message(STATUS "Eigen: ${EIGEN_INCLUDE_DIR} (vendored 3.4.0)")
+
+    set(ORE_FOUND TRUE)
+    message(STATUS "ORE: building from 3rdparty/ORE (QL + QLE + OREData + OREAnalytics)")
+else()
+    set(ORE_FOUND FALSE)
+    message(STATUS "ORE: NOT FOUND (3rdparty/ORE not populated)")
+endif()
+
+# ─── ORE valuation library ──────────────────────────────────────────────────
+add_library(aadc_valuation_ore SHARED
+    src/OREConfig.cpp
+    src/OREKernelRecorder.cpp
+    src/OREPortfolioParser.cpp
+    src/AADCPricingWorker.cpp
+    src/OREParConverter.cpp
+)
+
+target_include_directories(aadc_valuation_ore PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+target_link_libraries(aadc_valuation_ore PUBLIC aadc_valuation_core)
+target_compile_options(aadc_valuation_ore PRIVATE ${AADC_AVX2_FLAG})
+
+if(ORE_FOUND)
+    target_link_libraries(aadc_valuation_ore PUBLIC
+        OREAnalytics
+        OREData
+        QuantExt
+        ql_library
+    )
+endif()
+
+# ─── Precompiled header (experimental) ──────────────────────────────────────
+# Use -DUSE_PCH=ON with absolute AADC_ROOT to enable.
+option(USE_PCH "Use precompiled headers for faster builds" OFF)
+
+# ─── ore-aadc application ───────────────────────────────────────────────────
+find_package(Boost REQUIRED COMPONENTS filesystem)
+add_executable(ore-aadc src/ore_aadc_app.cpp)
+target_link_libraries(ore-aadc PRIVATE
+    aadc_valuation_ore
+    Boost::filesystem
+)
+if(MSVC)
+    target_link_options(ore-aadc PRIVATE /MANIFEST:NO)
+endif()
+target_compile_options(ore-aadc PRIVATE ${AADC_AVX2_FLAG})
+target_include_directories(ore-aadc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+# ─── Tests ───────────────────────────────────────────────────────────────────
+option(BUILD_ORE_TESTS "Build ORE test executables" OFF)
+if(BUILD_ORE_TESTS)
+    if(NOT TARGET gtest)
+        set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+        add_subdirectory(3rdparty/aadc-valuation-worker/3rdparty/googletest)
+    endif()
+    add_subdirectory(tests)
+endif()
+
+# ─── Python bindings ────────────────────────────────────────────────────────
+option(BUILD_ORE_PYTHON "Build ORE Python bindings" OFF)
+if(BUILD_ORE_PYTHON)
+    if(NOT TARGET pybind11::module)
+        add_subdirectory(3rdparty/aadc-valuation-worker/3rdparty/pybind11)
+    endif()
+    add_subdirectory(python)
+endif()
+
+# ─── Summary ────────────────────────────────────────────────────────────────
+message(STATUS "")
+message(STATUS "AADC Valuation Worker ORE Configuration:")
+message(STATUS "  Version:      ${PROJECT_VERSION}")
+message(STATUS "  Compiler:     ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}")
+message(STATUS "  C++ Standard: ${CMAKE_CXX_STANDARD}")
+message(STATUS "  Build Type:   ${CMAKE_BUILD_TYPE}")
+message(STATUS "  Shared Libs:  ${BUILD_SHARED_LIBS}")
+message(STATUS "  ORE:          ${ORE_FOUND}")
+message(STATUS "  Boost:        ${Boost_VERSION} (${Boost_LIBRARY_DIRS})")
+message(STATUS "  Eigen:        ${EIGEN_INCLUDE_DIR}")
+message(STATUS "  AADC:         ${AADC_ROOT}")
+message(STATUS "  AADC Lib:     ${AADC_LIB}")
+message(STATUS "  Build Tests:  ${BUILD_ORE_TESTS}")
+message(STATUS "  Build Python: ${BUILD_ORE_PYTHON}")
+message(STATUS "")
