@@ -6,10 +6,11 @@ else()
     set(AADC_AVX2_FLAG -mavx2)
 endif()
 
-pybind11_add_module(aadc_valuation_worker_ore pyaadc_ore.cpp)
+pybind11_add_module(aadc_ore_pricing pyaadc_ore_worker.cpp)
 
-target_link_libraries(aadc_valuation_worker_ore PRIVATE
+target_link_libraries(aadc_ore_pricing PRIVATE
     aadc_valuation_ore
+    aadc_valuation_mock
 )
 
-target_compile_options(aadc_valuation_worker_ore PRIVATE ${AADC_AVX2_FLAG})
+target_compile_options(aadc_ore_pricing PRIVATE ${AADC_AVX2_FLAG})

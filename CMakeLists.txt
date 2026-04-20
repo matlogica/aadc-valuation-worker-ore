@@ -71,7 +71,7 @@ else()
 endif()
 
 # ─── ORE valuation library ──────────────────────────────────────────────────
-add_library(aadc_valuation_ore STATIC
+add_library(aadc_valuation_ore SHARED
     src/OREConfig.cpp
     src/OREKernelRecorder.cpp
     src/OREPortfolioParser.cpp

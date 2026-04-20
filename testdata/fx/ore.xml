@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!--
+  ORE config for the FX-only benchmark / tests.
+
+  Strategy: market data, curve configs and conventions come unchanged from
+  3rdparty/ORE/Examples/Input/ (public Apache-2.0 data); only todaysmarket.xml
+  is overridden locally to strip the market down to FX-essential objects
+  (5 OIS discount curves + 6 FX spots — ~150 inputs vs ~3000 in the full
+  Examples market). Reduces per-kernel recording cost by ~20×.
+-->
+<ORE>
+  <Setup>
+    <Parameter name="asofDate">2016-02-05</Parameter>
+    <Parameter name="inputPath">Input</Parameter>
+    <Parameter name="outputPath">Output</Parameter>
+    <Parameter name="logFile">log.txt</Parameter>
+    <Parameter name="logMask">31</Parameter>
+    <Parameter name="marketDataFile">../../../3rdparty/ORE/Examples/Input/market_20160205.txt</Parameter>
+    <Parameter name="fixingDataFile">../../../3rdparty/ORE/Examples/Input/fixings_20160205.txt</Parameter>
+    <Parameter name="implyTodaysFixings">Y</Parameter>
+    <Parameter name="curveConfigFile">../../../3rdparty/ORE/Examples/Input/curveconfig.xml</Parameter>
+    <Parameter name="conventionsFile">../../../3rdparty/ORE/Examples/Input/conventions.xml</Parameter>
+    <Parameter name="marketConfigFile">todaysmarket.xml</Parameter>
+    <Parameter name="pricingEnginesFile">../../../3rdparty/ORE/Examples/Input/pricingengine.xml</Parameter>
+    <Parameter name="portfolioFile">portfolio.xml</Parameter>
+    <Parameter name="observationModel">None</Parameter>
+    <Parameter name="continueOnError">false</Parameter>
+    <Parameter name="calendarAdjustment">../../../3rdparty/ORE/Examples/Input/calendaradjustment.xml</Parameter>
+    <Parameter name="currencyConfiguration">../../../3rdparty/ORE/Examples/Input/currencies.xml</Parameter>
+  </Setup>
+  <Markets>
+    <Parameter name="lgmcalibration">collateral_inccy</Parameter>
+    <Parameter name="fxcalibration">xois_eur</Parameter>
+    <Parameter name="pricing">xois_eur</Parameter>
+    <Parameter name="simulation">xois_eur</Parameter>
+  </Markets>
+  <Analytics>
+    <Analytic type="npv">
+      <Parameter name="active">Y</Parameter>
+      <Parameter name="baseCurrency">EUR</Parameter>
+      <Parameter name="outputFileName">npv.csv</Parameter>
+    </Analytic>
+  </Analytics>
+</ORE>

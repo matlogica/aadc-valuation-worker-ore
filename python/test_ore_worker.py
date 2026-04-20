@@ -2,7 +2,7 @@
 Tests for ORE AADCPricingWorker Python bindings.
 
 Mirrors the C++ test suite in OREWorker/tests/aadcpricingworker.cpp.
-Uses SimpleFX sample data for ORE configuration and portfolios.
+Uses the FX-only stripped ORE market in testdata/fx (EUR/USD/GBP/CHF/JPY).
 
 Run:
     LD_LIBRARY_PATH=<ore_libs>:<aadc_lib> PYTHONPATH=build python3 -m pytest python/test_ore_worker.py -v
@@ -39,10 +39,14 @@ from aadc_ore_pricing import (
 # Test data paths
 # ═══════════════════════════════════════════════════════════════════════════
 
-SAMPLE_INPUTS_DIR = "/opt/dimach/4bny_ore/SampleInputs/SimpleFX"
+SAMPLE_INPUTS_DIR = os.environ.get(
+    "FX_DIR",
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                 "testdata", "fx"),
+)
 ORE_XML_PATH = os.path.join(SAMPLE_INPUTS_DIR, "ore.xml")
-PORTFOLIO_PATH = os.path.join(SAMPLE_INPUTS_DIR, "Input", "portfolio_new_intraday_trade.xml")
-PORTFOLIO_10K_PATH = os.path.join(SAMPLE_INPUTS_DIR, "Input", "portfolio.xml")
+PORTFOLIO_PATH = os.path.join(SAMPLE_INPUTS_DIR, "Input", "portfolio.xml")
+PORTFOLIO_10K_PATH = PORTFOLIO_PATH  # same portfolio (5 trades — small)
 
 # Skip all tests if test data not found
 pytestmark = pytest.mark.skipif(
@@ -116,6 +120,27 @@ SWAP_PORTFOLIO_XML = """<?xml version="1.0"?>
         </Rules></ScheduleData>
       </LegData>
     </SwapData>
+  </Trade>
+</Portfolio>"""
+
+
+# Inline FxForward EUR/USD (matches Examples/Exposure portfolio_fx.xml shape).
+FX_PORTFOLIO_XML = """<?xml version="1.0"?>
+<Portfolio>
+  <Trade id="FxSpot_INLINE">
+    <TradeType>FxForward</TradeType>
+    <Envelope>
+      <CounterParty>CPTY_A</CounterParty>
+      <NettingSetId>CPTY_A</NettingSetId>
+      <AdditionalFields/>
+    </Envelope>
+    <FxForwardData>
+      <ValueDate>2026-03-01</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency>
+      <BoughtAmount>1000000</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency>
+      <SoldAmount>1100000</SoldAmount>
+    </FxForwardData>
   </Trade>
 </Portfolio>"""
 
@@ -276,16 +301,18 @@ class TestTradeManagement:
         worker = AADCPricingWorker(ore_config)
 
         xml = read_portfolio_xml()
-        user_ids = np.array([5001], dtype=np.int64)  # Portfolio has 1 trade
+        # Portfolio has 5 trades; generate matching user IDs
+        n_trades = xml.count("<Trade id=")
+        user_ids = np.array([5000 + i for i in range(n_trades)], dtype=np.int64)
 
         result_ids = worker.add_trades_with_ids(xml, user_ids)
-        assert len(result_ids) == 1
-        assert int(result_ids[0]) == 5001
+        assert len(result_ids) == n_trades
+        assert int(result_ids[0]) == 5000
 
         # Verify lookup
-        first_name = worker.get_trade_string_id(TradeId(5001))
+        first_name = worker.get_trade_string_id(TradeId(5000))
         assert first_name != ""
-        assert worker.get_trade_id(first_name) == TradeId(5001)
+        assert worker.get_trade_id(first_name) == TradeId(5000)
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -621,15 +648,17 @@ class TestPricing:
         active_price = worker.get_price(TradeId(int(trade_ids[0])))
         active_scope_price = worker.get_price_by_scope(scope)
 
-        # Cancel trade
-        worker.cancel_trades(np.array([int(trade_ids[0])], dtype=np.int64))
+        # Cancel ALL trades — scope NPV must then be zero
+        all_ids = np.array([int(t) for t in trade_ids], dtype=np.int64)
+        worker.cancel_trades(all_ids)
         worker.calculate()
 
-        assert abs(worker.get_price(TradeId(int(trade_ids[0])))) < 1e-10
+        for t in trade_ids:
+            assert abs(worker.get_price(TradeId(int(t)))) < 1e-10
         assert abs(worker.get_price_by_scope(scope)) < 1e-10
 
-        # Restore and verify
-        worker.restore_trades(np.array([int(trade_ids[0])], dtype=np.int64))
+        # Restore and verify first trade matches its original price
+        worker.restore_trades(all_ids)
         worker.calculate()
 
         restored_price = worker.get_price(TradeId(int(trade_ids[0])))
@@ -854,3 +883,27 @@ class TestInlinePortfolio:
 
         assert len(sensi_ids) > 0
         assert any(abs(v) > 1e-6 for v in sensi_values)
+
+    def test_inline_fx_trade_add_price_risk(self, ore_config):
+        """End-to-end: add FX trade from inline XML, price it, compute risk."""
+        worker = AADCPricingWorker(ore_config)
+
+        trade_ids = worker.add_trades(FX_PORTFOLIO_XML)
+        assert len(trade_ids) == 1
+        tid = TradeId(int(trade_ids[0]))
+        assert worker.get_trade_string_id(tid) == "FxSpot_INLINE"
+
+        opts = CalculateOptions()
+        opts.compute_risk = True
+        opts.trade_level_risk = True
+        worker.calculate(opts)
+
+        npv = worker.get_price(tid)
+        assert math.isfinite(npv)
+        assert abs(npv) > 1e-6, "FX trade NPV should be non-zero"
+
+        sensi_ids = worker.get_sensitivity_ids_for_trade(tid)
+        sensi_values = worker.get_trade_sensitivity_values(tid)
+        assert len(sensi_ids) > 0
+        assert any(abs(v) > 1e-6 for v in sensi_values), \
+            "FX trade should have non-zero rate or FX sensitivities"

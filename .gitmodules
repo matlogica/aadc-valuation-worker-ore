@@ -1,10 +1,10 @@
 [submodule "3rdparty/aadc-valuation-worker"]
 	path = 3rdparty/aadc-valuation-worker
-	url = /opt/dimach/dev/LiveRiskGraph/migration/aadc-valuation-worker
+	url = git@matlogica-source:matlogica/aadc-valuation-worker.git
 [submodule "3rdparty/ORE"]
 	path = 3rdparty/ORE
-	url = git@matlogica.com:POREAADC
-	branch = pore/323b2e4f0-aadc-level1
+	url = git@matlogica-source:matlogica/OREAADC.git
+	branch = v1.8.15.0-aadc-level2-clean
 [submodule "3rdparty/eigen"]
 	path = 3rdparty/eigen
 	url = https://gitlab.com/libeigen/eigen.git
