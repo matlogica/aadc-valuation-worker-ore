@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!-- CASH-settled (NDF) FX forwards. The cash-settled branch of
+     DiscountingFxForwardEngine computes cf.amount as notional/fx, where fx is
+     an FX INDEX FIXING -- live, unlike the physically-settled branch whose
+     amounts are the contractual notionals. This fixture exists to exercise
+     that branch; fxzero cannot, it has no <Settlement> element and so
+     defaults to Physical. -->
+<Portfolio>
+  <Trade id="FXFWD_CASH_0000_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9227833.63</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>10654982.7</SoldAmount>
+      <Settlement>Cash</Settlement>
+      <SettlementData>
+        <Currency>EUR</Currency>
+        <FXIndex>FX-ECB-EUR-USD</FXIndex>
+      </SettlementData>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_CASH_0001_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5000000.0</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>5750000.0</SoldAmount>
+      <Settlement>Cash</Settlement>
+      <SettlementData>
+        <Currency>EUR</Currency>
+        <FXIndex>FX-ECB-EUR-USD</FXIndex>
+      </SettlementData>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_CASH_0002_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4000000.0</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>3100000.0</SoldAmount>
+      <Settlement>Cash</Settlement>
+      <SettlementData>
+        <Currency>EUR</Currency>
+        <FXIndex>FX-ECB-EUR-GBP</FXIndex>
+      </SettlementData>
+    </FxForwardData>
+  </Trade>
+</Portfolio>

@@ -12,3 +12,16 @@ __pycache__/
 CMakeUserPresets.json
 .vscode/
 .idea/
+
+# Test-run artefacts — outputs, logs and generated reports from fixture runs.
+testdata/*/Output/
+testdata/*/Output-ore/
+testdata/*/*.log
+testdata/*/*.csv
+
+.venv-jupyter/
+notebooks/*-run.ipynb
+demo/*-run.ipynb
+
+# Jupyter checkpoint copies: stale duplicates of the real notebook
+.ipynb_checkpoints/

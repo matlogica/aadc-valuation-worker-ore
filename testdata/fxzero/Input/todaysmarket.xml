@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<!-- Zero-curve LiveRisk fixture: discount curves built DIRECTLY from quoted
+     zero rates (Direct/Zero segments). No instrument bootstrap, so the tape
+     carries no root-solver blocks and sensitivity flows quote -> DF -> NPV. -->
+<TodaysMarket>
+  <Configuration id="default">
+    <DiscountingCurvesId>zero</DiscountingCurvesId>
+    <FxSpotsId>default</FxSpotsId>
+  </Configuration>
+  <DiscountingCurves id="zero">
+    <DiscountingCurve currency="EUR">Yield/EUR/EUR-ZERO</DiscountingCurve>
+    <DiscountingCurve currency="USD">Yield/USD/USD-ZERO</DiscountingCurve>
+    <DiscountingCurve currency="GBP">Yield/GBP/GBP-ZERO</DiscountingCurve>
+    <DiscountingCurve currency="CHF">Yield/CHF/CHF-ZERO</DiscountingCurve>
+    <DiscountingCurve currency="JPY">Yield/JPY/JPY-ZERO</DiscountingCurve>
+  </DiscountingCurves>
+  <FxSpots id="default">
+    <FxSpot pair="EURUSD">FX/EUR/USD</FxSpot>
+    <FxSpot pair="EURGBP">FX/EUR/GBP</FxSpot>
+    <FxSpot pair="EURCHF">FX/EUR/CHF</FxSpot>
+    <FxSpot pair="EURJPY">FX/EUR/JPY</FxSpot>
+  </FxSpots>
+</TodaysMarket>

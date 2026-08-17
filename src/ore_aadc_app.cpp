@@ -21,6 +21,9 @@
 */
 
 #include "AADCPricingWorker.hpp"
+#include <aadcNG/aadcNG.h>
+#include <cstdlib>
+#include <cstdio>
 #include "OREConfig.hpp"
 #include "OREParConverter.hpp"
 #include "ORESensitivityCsvWriter.hpp"
@@ -234,6 +237,9 @@ int main(int argc, char* argv[]) {
 
         OREKernelRecorder::Options recOpts;
         recOpts.useSimMarket = true;
+        // Honour ore.xml's <continueOnError>: a realistic market always has
+        // objects that legitimately fail to build and that stock ORE skips.
+        recOpts.continueOnError = true;
         recOpts.verbose = true;
         recOpts.context = "ore-aadc";
         worker.kernelRecorder().setOptions(recOpts);
@@ -258,6 +264,202 @@ int main(int argc, char* argv[]) {
         auto prices = worker.getPrices();
 
         cout << "      Compute time: " << fixed << setprecision(1) << stepTimer.elapsed() << "s" << endl;
+
+        // ── A1a: FD_CHECK harness, ported VERBATIM from the reference tree
+        // (worker/src/ore_aadc_app.cpp). Do not rewrite: it already solves the
+        // per-bank replay ABI details — full varIdx captured at mark time (the
+        // enumeration only returns bank-local true_idx) and
+        // CAADNG_Ctl_ForwardWithIntermediateBump's bank-table signature.
+        // FD-vs-adjoint cross-check on `markAsPrint` slots.
+        // Run forward with each marked intermediate bumped by ±h, compute
+        // FD = (NPV(+h) - NPV(-h)) / (2h), compare to the recorded reverse
+        // adjoint at that slot. Reports any with relErr above threshold.
+        // Enabled via AADC_FD_CHECK=<h> (default h=1e-5).
+        if (const char* h_str = std::getenv("AADC_FD_CHECK")) {
+            double h = std::atof(h_str);
+            if (h <= 0.0) h = 1e-5;
+            double rel_threshold = 0.05; // 5%
+            if (const char* t = std::getenv("AADC_FD_CHECK_REL")) {
+                double v = std::atof(t);
+                if (v > 0.0) rel_threshold = v;
+            }
+
+            auto k0 = worker.getKernels().empty() ? nullptr : worker.getKernel(0);
+            if (k0 && k0->aadc_func && k0->ws && !k0->trade_outputs.empty()) {
+                auto th = k0->aadc_func->tapeHandle();
+                auto& ws = *k0->ws;
+                // Count from the varIdxs captured at mark time — those are
+                // what the loop below can actually bump. The tape's own
+                // GetPrintMarkCount is reported alongside so a discrepancy
+                // (marks made somewhere that does not record its varIdxs) is
+                // visible rather than silently under-checked.
+                uint64_t n_tape_marks = CAADNG_Ctl_GetPrintMarkCount(th);
+                size_t n_marks = k0->print_input_varidx.size();
+                if (n_marks == 0) {
+                    cerr << "[FD_CHECK] no print marks with recorded varIdx — nothing to check"
+                         << " (tape reports " << n_tape_marks << " mark(s))" << endl;
+                } else {
+                    // Pick the output to differentiate: AADC_FD_CHECK_OUTPUT=<substr>
+                    // selects the first trade whose id contains the substring;
+                    // default = first trade output.
+                    size_t out_i = 0;
+                    if (const char* sel = std::getenv("AADC_FD_CHECK_OUTPUT")) {
+                        for (size_t oi = 0; oi < k0->trade_outputs.size(); ++oi)
+                            if (k0->trade_outputs[oi].first.find(sel) != string::npos) { out_i = oi; break; }
+                    }
+                    // Address the output by its HANDLE, not a flat index:
+                    // aadc-ng's workspace is per-bank, lane-strided storage,
+                    // so `getIndex()` (the bank-LOCAL true_idx) no longer
+                    // identifies a slot on its own.
+                    const auto& out_h = k0->trade_outputs[out_i].second;
+                    string out_name  = k0->trade_outputs[out_i].first;
+                    cerr << "[FD_CHECK] " << n_marks << " print marks, h=" << h
+                         << ", threshold=" << (rel_threshold*100) << "%, output="
+                         << out_name << endl;
+
+                    // Establish base state: re-seed inputs, run forward, run
+                    // reverse seeded on the chosen output to populate adjoints.
+                    auto seed_inputs = [&]() {
+                        for (size_t i = 0; i < k0->market_inputs.size() &&
+                                              i < k0->recording_market_input_values.size(); ++i) {
+                            // 1-arg erased val() is a by-value read since
+                            // aadc-ng issue #330 — setVal is the write route.
+                            ws.setVal(k0->market_inputs[i].second,
+                                      k0->recording_market_input_values[i]);
+                        }
+                    };
+                    seed_inputs();
+                    k0->aadc_func->forward(ws);
+                    double base_out = ws.valp(out_h)[0];
+
+                    // Reverse on this single output to fill m_d with adjoints.
+                    ws.resetDiff();
+                    ws.setDiff(k0->trade_outputs[0].second, 1.0);
+                    k0->aadc_func->reverse(ws);
+
+                    // Iterate the varIdxs captured AT MARK TIME rather than
+                    // CAADNG_Ctl_GetPrintMark's enumeration. Under aadc-ng's
+                    // per-bank workspace a slot is addressed by its FULL
+                    // flag-decorated varIdx (4-bit bank code + bank-local
+                    // index), and the enumeration reports only `varIdx >> 4`
+                    // — the bank code is gone, so the full varIdx cannot be
+                    // reconstructed from it. markAsPrint returns the full
+                    // value, so the recorder stashes it in print_input_varidx
+                    // (parallel to print_input_names).
+                    const auto& marks_vi = k0->print_input_varidx;
+                    const auto& marks_nm = k0->print_input_names;
+                    // A1a ADDITION to the ported harness: count marks where the
+                    // FD and the adjoint agree AT ZERO. The reference harness
+                    // silently `continue`s those (fd==0 && |adj|<=1e-9), because
+                    // it cross-checks the adjoint against an FD taken on the SAME
+                    // recorded tape — if the FUNCTION is severed, both are zero
+                    // and they "agree". That is exactly our bug class, so it must
+                    // be counted rather than pass vacuously.
+                    size_t n_dead = 0;
+                    size_t n_reported = 0, n_nonrandom = 0, n_total = 0;
+                    for (size_t i = 0; i < marks_vi.size(); ++i) {
+                        const uint64_t vi = marks_vi[i];
+                        if (vi == 0) continue;   // passive at mark time
+                        const char* mark_name =
+                            i < marks_nm.size() ? marks_nm[i].c_str() : nullptr;
+                        n_total++;
+                        // valp/diffp take the erased varIdx and hand back the
+                        // slot's plane pointer (lane 0 first). diffp can be
+                        // null for a bank with no adjoint storage.
+                        double base_v = ws.valp(vi)[0];
+                        const double* adjp = ws.diffp(vi);
+                        double adj    = adjp ? adjp[0] : 0.0;
+
+                        // Try intermediate-bump first (works for slots with a
+                        // producing op). If that produces no signal — the slot
+                        // is an input leaf, or its op is forward-frozen — fall
+                        // back to seed-bumping (write the slot then forward).
+                        //
+                        // The bump entry point moved to the per-bank replay
+                        // ABI: it now takes the workspace's three bank tables
+                        // (value / adjoint / live-bit) instead of a flat
+                        // (v, d, n_vars) triple, and its target is the full
+                        // varIdx rather than a dense index.
+                        seed_inputs();
+                        CAADNG_Ctl_ForwardWithIntermediateBump(
+                            th, ws.banksV(), ws.banksD(), ws.banksAdj(),
+                            vi, base_v + h);
+                        double out_plus = ws.valp(out_h)[0];
+
+                        seed_inputs();
+                        CAADNG_Ctl_ForwardWithIntermediateBump(
+                            th, ws.banksV(), ws.banksD(), ws.banksAdj(),
+                            vi, base_v - h);
+                        double out_minus = ws.valp(out_h)[0];
+
+                        // Fall back to seed-bump for input leaves: write the
+                        // slot before forward (no override hook needed).
+                        bool used_seed_bump = false;
+                        if (out_plus == out_minus) {
+                            seed_inputs();
+                            ws.setVal(vi, base_v + h);
+                            k0->aadc_func->forward(ws);
+                            out_plus = ws.valp(out_h)[0];
+
+                            seed_inputs();
+                            ws.setVal(vi, base_v - h);
+                            k0->aadc_func->forward(ws);
+                            out_minus = ws.valp(out_h)[0];
+                            used_seed_bump = true;
+                        }
+
+                        double fd  = (out_plus - out_minus) / (2.0 * h);
+                        double err = std::abs(fd - adj);
+                        double rel = err / std::max(std::abs(adj), 1e-12);
+                        // Slots that produce y_plus == y_minus under BOTH
+                        // schemes are non-Random / forward-frozen and not
+                        // FD-comparable.
+                        bool nonrandom = (out_plus == out_minus);
+                        if (nonrandom) {
+                            if (std::abs(adj) <= 1e-9) {
+                                n_dead++;
+                                if (std::getenv("AADC_FD_CHECK_VERBOSE"))
+                                    std::fprintf(stderr,
+                                        "[FD_CHECK] (DEAD: fd=0 AND adj=0 -> input not in recorded function) "
+                                        "[%4llu] base=%13.6g  %s\n",
+                                        (unsigned long long)i, base_v,
+                                        mark_name ? mark_name : "(no-name)");
+                            }
+                            if (std::abs(adj) > 1e-9) {
+                                n_nonrandom++;
+                                if (std::getenv("AADC_FD_CHECK_VERBOSE")) {
+                                    std::fprintf(stderr,
+                                        "[FD_CHECK] (non-Random / frozen, fd=0) "
+                                        "[%4llu] base=%13.6g  adj=%13.6g  %s\n",
+                                        (unsigned long long)i, base_v, adj,
+                                        mark_name ? mark_name : "(no-name)");
+                                }
+                            }
+                            continue;
+                        }
+                        if (rel > rel_threshold && err > 1e-9) {
+                            n_reported++;
+                            std::fprintf(stderr,
+                                "[FD_CHECK] [%4llu] base=%13.6g  adj=%13.6g  fd=%13.6g  rel=%6.2f%%  %s%s\n",
+                                (unsigned long long)i, base_v, adj, fd, rel*100,
+                                mark_name ? mark_name : "(no-name)",
+                                used_seed_bump ? "  [seed-bump]" : "");
+                        }
+                    }
+                    cerr << "[FD_CHECK] reported " << n_reported << " mismatches / "
+                         << n_total << " marks; " << n_nonrandom
+                         << " non-Random skipped; " << n_dead
+                         << " DEAD (fd=0 AND adj=0); (use AADC_FD_CHECK_VERBOSE=1 to list); "
+                         << "base output " << out_name << " = " << base_out << endl;
+
+                    // Restore the workspace state — re-seed inputs and re-run
+                    // forward so the rest of the app sees the same v[] as if
+                    // FD_CHECK was off.
+                    seed_inputs();
+                    k0->aadc_func->forward(ws);
+                }
+            }
+        }
 
         // Print NPVs + diagnostics
         cout << endl;

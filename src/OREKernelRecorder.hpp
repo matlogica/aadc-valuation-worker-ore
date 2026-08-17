@@ -67,6 +67,28 @@ public:
 
         //! Record through ScenarioSimMarket for ORE-compatible bucket sensitivities
         bool useSimMarket = false;
+
+        //! Tolerate curve-build failures while constructing the SimMarket.
+        //! ore.xml's own `continueOnError` asks for this, and a realistic market
+        //! always contains objects that legitimately cannot build (FX vols with
+        //! no expiry data, ProxySwaptionVolatility under a Dynamic matrix, ...).
+        //! Stock ORE skips them; hard-coding `false` here aborted the whole run.
+        bool continueOnError = false;
+
+        //! Record the ORE cashflow report and mark flow amounts as AADC outputs.
+        //! OFF by default. This is a RECORD-TIME decision: outputs are baked into
+        //! the tape at stopRecording() and cannot be added to an existing kernel.
+        bool recordCashflows = false;
+
+        //! Passed straight to Trade::cashflows(..., includePastCashflows).
+        bool includePastCashflows = false;
+
+        //! Which amounts to mark (FlowFieldAmount | FlowFieldPresentValue | ...).
+        uint8_t cashflowFields = aadc_liverisk::FlowFieldsDefault;
+
+        //! Hard cap on rows per trade; 0 = unlimited. Guards against a
+        //! pathological schedule blowing the tape. Exceeding it logs and truncates.
+        size_t maxCashflowsPerTrade = 0;
     };
 
     // ═══════════════════════════════════════════════════════════════════
@@ -131,10 +153,29 @@ public:
     //! Get FX rates used during recording for non-base-currency trades (tradeId → FX rate)
     const std::map<std::string, double>& tradeFxRates() const { return tradeFxRates_; }
 
+    //! Number of cashflow rows captured in the last record() call (0 when disabled)
+    size_t lastCashflowCount() const { return lastCashflowCount_; }
+    size_t lastCashflowFailures() const { return lastCashflowFailures_; }
+
 private:
     //! Internal recording implementation
     QuantLib::ext::shared_ptr<AADCT0LiveRiskKernel>
     recordImpl(const std::map<std::string, QuantLib::ext::shared_ptr<ore::data::Trade>>& trades);
+
+    //! Capture the ORE cashflow report and mark flow amounts as AADC outputs.
+    //! Called INSIDE the recording session, after the NPV loop and before
+    //! stopRecording().
+    void recordCashflowsForTrades(
+        const QuantLib::ext::shared_ptr<AADCT0LiveRiskKernel>& kernel,
+        OREPortfolioParser& parser,
+        const QuantLib::ext::shared_ptr<ore::data::Market>& pricingMarket);
+
+    //! Rows captured in the last record() call
+    size_t lastCashflowCount_ = 0;
+    //! Trades whose cashflow extraction threw during the last recording.
+    //! Non-zero means the report is missing rows for trades that DID price,
+    //! so sum(PV base) will not equal the NPV.
+    size_t lastCashflowFailures_ = 0;
 
     //! OREConfig reference (for future use)
     QuantLib::ext::shared_ptr<OREConfig> config_;

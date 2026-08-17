@@ -74,7 +74,8 @@ QuantLib::ext::shared_ptr<AADCT0LiveRiskKernel> recordAADCt0Kernel(OREApp& oreAp
 
     oreApp.runTimer_.start();
 
-    res->aadc_func->setOption(aadc::AADC_MaxNumVariables, 100 * 1024 * 1024);
+    // NG port: aadc-ng manages variable allocation dynamically; there is no
+    // AADC_MaxNumVariables equivalent to pre-size.
 
     res->aadc_func->startRecording();
     AADCKernelInputOutputRegistryInstance().reset();
@@ -140,9 +141,13 @@ QuantLib::ext::shared_ptr<AADCT0LiveRiskKernel> recordAADCt0Kernel(OREApp& oreAp
 
     res->ws = res->aadc_func->createWorkSpace();
 
-    res->kernel_runner = QuantLib::ext::make_shared<aadc::KernelRunner>(res->aadc_func, res->ws);
-    res->kernel_runner->top_context.avx_use = aadc::ComputeBlockContext::AVXUse::SCALAR;
-    res->kernel_runner->top_context.use_prev_solution = true;
+    // NG port: aadc-ng issue #332 removed KernelRunner — the canonical replay
+    // drive is aadc_func->forward(ws) / ->reverse(ws), which walks the
+    // tape-owned ComputeBlock tree itself, and the per-segment solver state the
+    // runner used to cache now lives on the WORKSPACE. 1.x's top_context
+    // (avx_use, use_prev_solution) has no NG equivalent: NG replay is scalar by
+    // design, and SPECIALIZED solver blocks (Newton, Brent, LM) handle
+    // warm-start internally.
 
 //    std::cout << "Kernel time: " << res->kernel_time_sec << " sec" << std::endl;
 
@@ -302,7 +307,8 @@ recordIncrementalKernel(OREApp& oreApp, const std::string& tradesXml) {
     auto res = QuantLib::ext::make_shared<AADCT0LiveRiskKernel>();
     res->aadc_func = QuantLib::ext::make_shared<aadc::AADCFunctions<__m256d>>();
 
-    res->aadc_func->setOption(aadc::AADC_MaxNumVariables, 100 * 1024 * 1024);
+    // NG port: aadc-ng manages variable allocation dynamically; there is no
+    // AADC_MaxNumVariables equivalent to pre-size.
 
     res->aadc_func->startRecording();
     AADCKernelInputOutputRegistryInstance().reset();
@@ -351,9 +357,13 @@ recordIncrementalKernel(OREApp& oreApp, const std::string& tradesXml) {
 
     // Build workspace and kernel runner
     res->ws = res->aadc_func->createWorkSpace();
-    res->kernel_runner = QuantLib::ext::make_shared<aadc::KernelRunner>(res->aadc_func, res->ws);
-    res->kernel_runner->top_context.avx_use = aadc::ComputeBlockContext::AVXUse::SCALAR;
-    res->kernel_runner->top_context.use_prev_solution = true;
+    // NG port: aadc-ng issue #332 removed KernelRunner — the canonical replay
+    // drive is aadc_func->forward(ws) / ->reverse(ws), which walks the
+    // tape-owned ComputeBlock tree itself, and the per-segment solver state the
+    // runner used to cache now lives on the WORKSPACE. 1.x's top_context
+    // (avx_use, use_prev_solution) has no NG equivalent: NG replay is scalar by
+    // design, and SPECIALIZED solver blocks (Newton, Brent, LM) handle
+    // warm-start internally.
 
     return res;
 }
@@ -412,7 +422,8 @@ recordSensitivityKernel(OREApp& oreApp, const std::string& simMarketFile, const 
     // 3. Start AADC recording
     auto res = QuantLib::ext::make_shared<AADCT0LiveRiskKernel>();
     res->aadc_func = QuantLib::ext::make_shared<aadc::AADCFunctions<__m256d>>();
-    res->aadc_func->setOption(aadc::AADC_MaxNumVariables, 100 * 1024 * 1024);
+    // NG port: aadc-ng manages variable allocation dynamically; there is no
+    // AADC_MaxNumVariables equivalent to pre-size.
     res->aadc_func->startRecording();
 
     auto& registry = AADCKernelInputOutputRegistryInstance();
@@ -486,9 +497,13 @@ recordSensitivityKernel(OREApp& oreApp, const std::string& simMarketFile, const 
 
     // Build workspace and kernel runner
     res->ws = res->aadc_func->createWorkSpace();
-    res->kernel_runner = QuantLib::ext::make_shared<aadc::KernelRunner>(res->aadc_func, res->ws);
-    res->kernel_runner->top_context.avx_use = aadc::ComputeBlockContext::AVXUse::SCALAR;
-    res->kernel_runner->top_context.use_prev_solution = true;
+    // NG port: aadc-ng issue #332 removed KernelRunner — the canonical replay
+    // drive is aadc_func->forward(ws) / ->reverse(ws), which walks the
+    // tape-owned ComputeBlock tree itself, and the per-segment solver state the
+    // runner used to cache now lives on the WORKSPACE. 1.x's top_context
+    // (avx_use, use_prev_solution) has no NG equivalent: NG replay is scalar by
+    // design, and SPECIALIZED solver blocks (Newton, Brent, LM) handle
+    // warm-start internally.
 
     return res;
 }

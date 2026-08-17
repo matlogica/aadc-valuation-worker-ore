@@ -22,9 +22,14 @@ template <>
 struct type_caster<idouble> : public type_caster_base<idouble> {};
 }} // namespace pybind11::detail
 
-// Mock worker
+// Mock worker — GATED OFF BY DEFAULT (see python/CMakeLists.txt).
+// The mock backend is still on the AADC 1.x API and does not compile against
+// aadc-ng; binding it would take the whole module down. The ORE worker below
+// is bound unconditionally.
+#ifdef AADC_ORE_PYTHON_WITH_MOCK
 #include "AADCMockPricingWorker.hpp"
 #include "MockConfig.hpp"
+#endif
 
 // ORE worker
 #include "AADCPricingWorker.hpp"
@@ -40,7 +45,9 @@ struct type_caster<idouble> : public type_caster_base<idouble> {};
 
 namespace py = pybind11;
 using namespace aadc_liverisk;
+#ifdef AADC_ORE_PYTHON_WITH_MOCK
 using namespace aadc_liverisk::mock;
+#endif
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Numpy conversion helpers
@@ -107,12 +114,14 @@ static py::object make_id_array_class(py::module_& m, const char* name, const ch
 // ═══════════════════════════════════════════════════════════════════════════
 
 template<typename Worker, typename ConfigT>
-void bind_worker(py::module_& m, const char* workerName,
+py::class_<Worker> bind_worker(py::module_& m, const char* workerName,
                  const py::object& TradeIdArray, const py::object& ScopeIdArray,
                  const py::object& MarketInputIdArray,
-                 const py::object& SensitivityIdArray, const py::object& BucketIdArray) {
+                 const py::object& SensitivityIdArray, const py::object& BucketIdArray,
+                 const py::object& FlowIdArray) {
 
-    py::class_<Worker>(m, workerName)
+    auto cls = py::class_<Worker>(m, workerName);
+    cls
         .def(py::init<const std::shared_ptr<ConfigT>&>())
 
         // Scope management
@@ -255,6 +264,191 @@ void bind_worker(py::module_& m, const char* workerName,
             return to_numpy(w.getPricesByScope());
         })
 
+        // ═══════════════════════════════════════════════════════════════
+        // Cashflows
+        //
+        // Scope level is the FAST PATH. get_cashflow_aggregates and
+        // get_cashflow_pv_base_by_scope are O(groups) and work at either
+        // detail level. The per-flow accessors need CashflowDetail.PER_FLOW
+        // and raise otherwise.
+        // ═══════════════════════════════════════════════════════════════
+        .def("get_cashflow_backend_id", [](const Worker& w) {
+            return w.cashflowCapabilities().backendId;
+        }, "Which backend's flow-type vocabulary these rows speak.")
+        // Active->passive conversions across every recorded kernel. Exposed
+        // because the two things it detects are SILENT: a frozen flow amount
+        // still reconciles to NPV at t0 and only drifts on later ticks, and a
+        // frozen branch replays the recorded path even when a bumped market
+        // should take the other one -- so sensitivities are wrong while every
+        // value still looks plausible. Neither raises.
+        .def("passive_conversion_count", [](const Worker& w) {
+            return w.passiveConversionCount();
+        }, "Active->passive conversions at RECORD time, summed over kernels. "
+           "Read once after add_trades(); it does not change on a tick. "
+           "Non-zero means a value or a branch was frozen -- see testdata/irswap/README.md.")
+        .def("passive_conversion_locations", [](const Worker& w) {
+            return w.passiveConversionLocations();
+        }, "Where those conversions are: file:line:col, kind, count, one per line, "
+           "kernel-prefixed. Empty when clean. The count tells you something is "
+           "frozen; this tells you what to fix, without reaching for a debugger.")
+        .def("cashflow_count", &Worker::cashflowCount,
+             "Number of cashflow rows across all kernels (0 if none recorded).")
+        .def("get_all_flow_ids", [FlowIdArray](const Worker& w) {
+            return ids_to_numpy<FlowId>(w.getAllFlowIds(), FlowIdArray);
+        })
+        .def("get_flows_for_trade", [FlowIdArray](const Worker& w, TradeId tid) {
+            return ids_to_numpy<FlowId>(w.getFlowsForTrade(tid), FlowIdArray);
+        }, py::arg("trade_id"))
+        .def("get_flows_for_scope", [FlowIdArray](const Worker& w, ScopeId sid) {
+            return ids_to_numpy<FlowId>(w.getFlowsForScope(sid), FlowIdArray);
+        }, py::arg("scope_id"))
+        .def("get_flow_values", [](const Worker& w, FlowAmountField f) {
+            return to_numpy(w.getFlowValues(f));
+        }, py::arg("field") = FlowAmountField::PresentValueBase,
+           "Per-flow replayed values. Requires cashflow_detail=PER_FLOW.")
+        .def("get_flow_values_for", [](const Worker& w, py::array_t<int64_t> ids,
+                                       FlowAmountField f) {
+            return to_numpy(w.getFlowValues(ids_from_numpy<FlowId>(ids), f));
+        }, py::arg("flow_ids"), py::arg("field") = FlowAmountField::PresentValueBase)
+        .def("get_cashflow_pv_base_by_scope", &Worker::getCashflowPvBaseByScope,
+             py::arg("scope_id"),
+             "Scope total in base currency. Mirrors get_price_by_scope.")
+
+        //! Static schema: call ONCE. Strings live here and never change between
+        //! ticks, which is exactly why they are not in get_cashflow_values().
+        .def("get_cashflow_schema", [FlowIdArray](const Worker& w) {
+            const auto& reg = w.cashflowRegistry();
+            auto ids = w.getAllFlowIds();
+            const size_t n = ids.size();
+            std::vector<int64_t> tradeIds(n);
+            std::vector<int64_t> legNo(n), cfNo(n), payDate(n);
+            py::list tradeStr, flowType, currency, tradeType;
+            for (size_t i = 0; i < n; ++i) {
+                const auto& mt = reg.getFlowMeta(ids[i]);
+                tradeIds[i] = mt.tradeId.value;
+                legNo[i] = mt.legOrdinal; cfNo[i] = mt.sequenceNo;
+                payDate[i] = mt.payDateSerial;
+                tradeStr.append(w.getTradeStringId(mt.tradeId));
+                flowType.append(reg.flowTypeName(mt.flowTypeIdx));
+                currency.append(reg.currencyName(mt.currencyIdx));
+                tradeType.append(reg.tradeTypeName(mt.tradeTypeIdx));
+            }
+            py::dict d;
+            d["FlowId"]     = ids_to_numpy<FlowId>(ids, FlowIdArray);
+            d["TradeId"]    = py::array_t<int64_t>(tradeIds.size(), tradeIds.data());
+            d["Trade"]      = tradeStr;
+            d["Type"]       = tradeType;
+            d["LegOrdinal"] = py::array_t<int64_t>(legNo.size(), legNo.data());
+            d["SequenceNo"] = py::array_t<int64_t>(cfNo.size(), cfNo.data());
+            d["PayDateSerial"] = py::array_t<int64_t>(payDate.size(), payDate.data());
+            d["FlowType"]   = flowType;
+            d["Currency"]   = currency;
+            return d;
+        }, "Static per-flow metadata. Call ONCE - it never changes between ticks.")
+
+        //! Per-tick numeric read: float64 only, no Python string allocation.
+        .def("get_cashflow_values", [](const Worker& w) {
+            py::dict d;
+            d["Amount"]           = to_numpy(w.getFlowValues(FlowAmountField::Amount));
+            d["PresentValue"]     = to_numpy(w.getFlowValues(FlowAmountField::PresentValue));
+            d["PresentValueBase"] = to_numpy(w.getFlowValues(FlowAmountField::PresentValueBase));
+            return d;
+        }, "Per-tick flow values (float64 only). Requires cashflow_detail=PER_FLOW.")
+
+        .def("get_cashflow_aggregates", [](const Worker& w, bool by_scope,
+                                           bool by_flow_type, bool by_currency,
+                                           bool by_pay_date, py::object scope_ids) {
+            CashflowAggregationSpec spec;
+            spec.byScope = by_scope; spec.byFlowType = by_flow_type;
+            spec.byCurrency = by_currency; spec.byPayDate = by_pay_date;
+            if (!scope_ids.is_none())
+                spec.scopeIds = ids_from_numpy<ScopeId>(scope_ids.cast<py::array_t<int64_t>>());
+            auto aggs = w.getCashflowAggregates(spec);
+            const size_t n = aggs.size();
+            std::vector<int64_t> sid(n), payd(n), cin(n), cout_(n);
+            std::vector<int64_t> partialCov(n);
+            std::vector<double> ain(n), aout(n), pv(n), pvb(n);
+            py::list scope, ftype, ccy;
+            for (size_t i = 0; i < n; ++i) {
+                sid[i]  = aggs[i].scopeId.value;
+                payd[i] = aggs[i].payDateSerial;
+                ain[i]  = aggs[i].inflowAmount;   aout[i]  = aggs[i].outflowAmount;
+                pv[i]   = aggs[i].presentValue;   pvb[i]   = aggs[i].presentValueBase;
+                cin[i]  = aggs[i].inflowCount;    cout_[i] = aggs[i].outflowCount;
+                partialCov[i] = aggs[i].partialCoverage ? 1 : 0;
+                scope.append(aggs[i].scopeId.value >= 0
+                                 ? w.getScopeStringId(aggs[i].scopeId) : std::string());
+                ftype.append(aggs[i].flowType);
+                ccy.append(aggs[i].currency);
+            }
+            py::dict d;
+            d["ScopeId"]  = py::array_t<int64_t>(sid.size(), sid.data());
+            d["Scope"]    = scope;
+            d["FlowType"] = ftype;
+            d["Currency"] = ccy;
+            d["PayDateSerial"] = py::array_t<int64_t>(payd.size(), payd.data());
+            // GROSS on cash (split at the flow), NET on value. Net cash is
+            // inflowAmount + outflowAmount; it is not stored, by design.
+            d["InflowAmount"]     = to_numpy(ain);
+            d["OutflowAmount"]    = to_numpy(aout);
+            d["PresentValue"]     = to_numpy(pv);
+            d["PresentValueBase"] = to_numpy(pvb);
+            d["InflowCount"]  = py::array_t<int64_t>(cin.size(), cin.data());
+            d["OutflowCount"] = py::array_t<int64_t>(cout_.size(), cout_.data());
+            // TRUE when this report's flow set is not GUARANTEED to match what
+            // the NPV contains, so sum(PresentValueBase) need not equal the NPV.
+            // Conservative: derived from configuration, so it means "may not
+            // reconcile", never "does not". Without it an expected mismatch is
+            // indistinguishable from a broken report.
+            d["PartialCoverage"] = py::array_t<int64_t>(partialCov.size(), partialCov.data());
+            return d;
+        }, py::arg("by_scope") = true, py::arg("by_flow_type") = true,
+           py::arg("by_currency") = true, py::arg("by_pay_date") = true,
+           py::arg("scope_ids") = py::none(),
+           "Aggregate by scope / flow type / currency / pay date. O(groups).")
+
+        //! DIAGNOSTIC ONLY. Allocates ~4 Python str per flow per call, for bytes
+        //! that never change. Use get_cashflow_schema + get_cashflow_values in a loop.
+        .def("get_cashflow_table", [FlowIdArray](const Worker& w) {
+            const auto& reg = w.cashflowRegistry();
+            auto ids = w.getAllFlowIds();
+            const size_t n = ids.size();
+            std::vector<int64_t> legNo(n), cfNo(n), payDate(n);
+            std::vector<double> amt(n), pv(n), pvb(n), df(n), fx(n), notl(n);
+            py::list tradeStr, tradeType, flowType, currency;
+            for (size_t i = 0; i < n; ++i) {
+                const auto& mt = reg.getFlowMeta(ids[i]);
+                legNo[i] = mt.legOrdinal; cfNo[i] = mt.sequenceNo;
+                payDate[i] = mt.payDateSerial;
+                df[i] = mt.recordingDiscountFactor;
+                fx[i] = mt.recordingFxRateLocalBase;
+                notl[i] = mt.recordingNotional;
+                amt[i] = w.getFlowValue(ids[i], FlowAmountField::Amount);
+                pv[i]  = w.getFlowValue(ids[i], FlowAmountField::PresentValue);
+                pvb[i] = w.getFlowValue(ids[i], FlowAmountField::PresentValueBase);
+                tradeStr.append(w.getTradeStringId(mt.tradeId));
+                tradeType.append(reg.tradeTypeName(mt.tradeTypeIdx));
+                flowType.append(reg.flowTypeName(mt.flowTypeIdx));
+                currency.append(reg.currencyName(mt.currencyIdx));
+            }
+            py::dict d;
+            d["FlowId"]     = ids_to_numpy<FlowId>(ids, FlowIdArray);
+            d["TradeId"]    = tradeStr;
+            d["Type"]       = tradeType;
+            d["LegOrdinal"] = py::array_t<int64_t>(legNo.size(), legNo.data());
+            d["SequenceNo"] = py::array_t<int64_t>(cfNo.size(), cfNo.data());
+            d["PayDateSerial"] = py::array_t<int64_t>(payDate.size(), payDate.data());
+            d["FlowType"]   = flowType;
+            d["Amount"]     = to_numpy(amt);
+            d["Currency"]   = currency;
+            d["Notional"]   = to_numpy(notl);
+            d["DiscountFactor"] = to_numpy(df);
+            d["PresentValue"]   = to_numpy(pv);
+            d["FxRateLocalBase"] = to_numpy(fx);
+            d["PresentValueBase"] = to_numpy(pvb);
+            return d;
+        }, "DIAGNOSTIC ONLY - allocates Python strings per flow. Requires PER_FLOW.")
+
         // Scope-level risk
         .def("get_sensitivity_ids_for_scope", [SensitivityIdArray](const Worker& w, ScopeId sid) {
             return ids_to_numpy<SensitivityId>(w.getSensitivityIdsForScope(sid), SensitivityIdArray);
@@ -293,6 +487,8 @@ void bind_worker(py::module_& m, const char* workerName,
         .def("active_trade_count", &Worker::activeTradeCount)
         .def("num_kernels", &Worker::numKernels)
         .def("scope_count", &Worker::scopeCount);
+
+    return cls;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -309,7 +505,7 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
     // Strong ID types (scalar)
     // ═══════════════════════════════════════════════════════════════════
 
-    py::class_<TradeId>(m, "TradeId")
+    py::class_<TradeId>(m, "TradeId", py::module_local())
         .def(py::init<int64_t>())
         .def(py::init<>())
         .def_readwrite("value", &TradeId::value)
@@ -321,7 +517,7 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
         .def("__lt__", &TradeId::operator<)
         .def("__hash__", [](const TradeId& id) { return std::hash<int64_t>{}(id.value); });
 
-    py::class_<ScopeId>(m, "ScopeId")
+    py::class_<ScopeId>(m, "ScopeId", py::module_local())
         .def(py::init<int64_t>())
         .def(py::init<>())
         .def_readwrite("value", &ScopeId::value)
@@ -333,7 +529,7 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
         .def("__lt__", &ScopeId::operator<)
         .def("__hash__", [](const ScopeId& id) { return std::hash<int64_t>{}(id.value); });
 
-    py::class_<MarketInputId>(m, "MarketInputId")
+    py::class_<MarketInputId>(m, "MarketInputId", py::module_local())
         .def(py::init<int64_t>())
         .def(py::init<>())
         .def_readwrite("value", &MarketInputId::value)
@@ -345,7 +541,7 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
         .def("__lt__", &MarketInputId::operator<)
         .def("__hash__", [](const MarketInputId& id) { return std::hash<int64_t>{}(id.value); });
 
-    py::class_<SensitivityId>(m, "SensitivityId")
+    py::class_<SensitivityId>(m, "SensitivityId", py::module_local())
         .def(py::init<int64_t>())
         .def(py::init<>())
         .def_readwrite("value", &SensitivityId::value)
@@ -357,7 +553,7 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
         .def("__lt__", &SensitivityId::operator<)
         .def("__hash__", [](const SensitivityId& id) { return std::hash<int64_t>{}(id.value); });
 
-    py::class_<BucketId>(m, "BucketId")
+    py::class_<BucketId>(m, "BucketId", py::module_local())
         .def(py::init<int64_t>())
         .def(py::init<>())
         .def_readwrite("value", &BucketId::value)
@@ -381,6 +577,8 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
         "Numpy array of MarketInputId values (int64).");
     auto SensitivityIdArray = make_id_array_class(m, "SensitivityIdArray",
         "Numpy array of SensitivityId values (int64).");
+    auto FlowIdArray = make_id_array_class(m, "FlowIdArray",
+        "Numpy array of FlowId values (int64).");
     auto BucketIdArray = make_id_array_class(m, "BucketIdArray",
         "Numpy array of BucketId values (int64).");
 
@@ -388,22 +586,35 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
     // Enums
     // ═══════════════════════════════════════════════════════════════════
 
-    py::enum_<MarketInputType>(m, "MarketInputType")
+    py::enum_<MarketInputType>(m, "MarketInputType", py::module_local())
         .value("DiscountFactor", MarketInputType::DiscountFactor)
         .value("Quote", MarketInputType::Quote)
         .value("Fixing", MarketInputType::Fixing);
+
+    py::enum_<FlowAmountField>(m, "FlowAmountField", py::module_local())
+        .value("AMOUNT",             FlowAmountField::Amount)
+        .value("PRESENT_VALUE",      FlowAmountField::PresentValue)
+        .value("PRESENT_VALUE_BASE", FlowAmountField::PresentValueBase);
+
+    // Scope level is the fast path; per-flow detail is on-demand drill-down.
+    py::enum_<CashflowDetail>(m, "CashflowDetail", py::module_local())
+        .value("NONE",       CashflowDetail::None)
+        .value("SCOPE_ONLY", CashflowDetail::ScopeOnly)
+        .value("PER_FLOW",   CashflowDetail::PerFlow);
 
     // ═══════════════════════════════════════════════════════════════════
     // CalculateOptions
     // ═══════════════════════════════════════════════════════════════════
 
-    py::class_<CalculateOptions>(m, "CalculateOptions")
+    py::class_<CalculateOptions>(m, "CalculateOptions", py::module_local())
         .def(py::init<>())
         .def_readwrite("compute_risk", &CalculateOptions::computeRisk)
         .def_readwrite("trade_level_risk", &CalculateOptions::tradeLevelRisk)
         .def_readwrite("trade_level", &CalculateOptions::tradeLevel)
         .def_readwrite("store_sensitivities", &CalculateOptions::storeSensitivities)
         .def_readwrite("calculation_id", &CalculateOptions::calculationId)
+        .def_readwrite("cashflow_detail", &CalculateOptions::cashflowDetail)
+        .def_readwrite("store_cashflows", &CalculateOptions::storeCashflows)
         .def_property("scope_ids",
             [ScopeIdArray](const CalculateOptions& o) {
                 return ids_to_numpy<ScopeId>(o.scopeIds, ScopeIdArray);
@@ -420,10 +631,12 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
     // MockConfig
     // ═══════════════════════════════════════════════════════════════════
 
+#ifdef AADC_ORE_PYTHON_WITH_MOCK
     py::class_<MockConfig, std::shared_ptr<MockConfig>>(m, "MockConfig")
         .def(py::init<>())
         .def("build", &MockConfig::build)
         .def("is_built", &MockConfig::isBuilt);
+#endif
 
     // ═══════════════════════════════════════════════════════════════════
     // OREConfig
@@ -476,23 +689,79 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
     // AADCMockPricingWorker (same API as ORE worker)
     // ═══════════════════════════════════════════════════════════════════
 
+#ifdef AADC_ORE_PYTHON_WITH_MOCK
     bind_worker<AADCMockPricingWorker, MockConfig>(
         m, "AADCMockPricingWorker",
-        TradeIdArray, ScopeIdArray, MarketInputIdArray, SensitivityIdArray, BucketIdArray);
+        TradeIdArray, ScopeIdArray, MarketInputIdArray, SensitivityIdArray, BucketIdArray,
+        FlowIdArray);
+#endif
 
     // ═══════════════════════════════════════════════════════════════════
     // AADCPricingWorker (ORE worker - same API as mock)
     // ═══════════════════════════════════════════════════════════════════
 
-    bind_worker<ore::analytics::AADCPricingWorker, OREConfig>(
+    auto oreWorkerCls = bind_worker<ore::analytics::AADCPricingWorker, OREConfig>(
         m, "AADCPricingWorker",
-        TradeIdArray, ScopeIdArray, MarketInputIdArray, SensitivityIdArray, BucketIdArray);
+        TradeIdArray, ScopeIdArray, MarketInputIdArray, SensitivityIdArray, BucketIdArray,
+        FlowIdArray);
+
+    // ORE-only recorder options. `useSimMarket` selects WHICH market inputs the
+    // kernel is differentiated against, so it decides what the reported
+    // sensitivities MEAN:
+    //   false (default) — inputs are raw discount factors registered per
+    //     (curve, date) by the YieldTermStructure::discount(Date) hook, named
+    //     "Yield/<ccy>/<curve>/<dateSerial>". Not comparable to ORE's report.
+    //   true            — records through AADCScenarioSimMarket, so the inputs
+    //     are ORE's own risk-factor buckets ("DiscountCurve/<ccy>/<i>",
+    //     "FXSpot/<pair>/0") and the adjoints line up 1:1 with ORE's
+    //     sensitivity.csv for a like-for-like comparison.
+    // Chained onto the handle bind_worker returns — the type can only be
+    // registered once, and the mock backend has no kernel recorder.
+    oreWorkerCls
+        .def("set_continue_on_error",
+             [](ore::analytics::AADCPricingWorker& w, bool on) {
+                 auto o = w.kernelRecorder().options();
+                 o.continueOnError = on;
+                 w.kernelRecorder().setOptions(o);
+             }, py::arg("enable"))
+        .def("set_use_sim_market",
+             [](ore::analytics::AADCPricingWorker& w, bool on) {
+                 auto o = w.kernelRecorder().options();
+                 o.useSimMarket = on;
+                 w.kernelRecorder().setOptions(o);
+             }, py::arg("enable"))
+        .def("set_record_cashflows",
+             [](ore::analytics::AADCPricingWorker& w, bool on) {
+                 // RECORD-TIME switch: flow outputs are baked into the tape at
+                 // stopRecording(), so this must be set BEFORE add_trades().
+                 auto o = w.kernelRecorder().options();
+                 o.recordCashflows = on;
+                 w.kernelRecorder().setOptions(o);
+             }, py::arg("enable"))
+        .def("set_include_past_cashflows",
+             [](ore::analytics::AADCPricingWorker& w, bool on) {
+                 auto o = w.kernelRecorder().options();
+                 o.includePastCashflows = on;
+                 w.kernelRecorder().setOptions(o);
+             }, py::arg("enable"))
+        .def("set_cashflow_fields",
+             [](ore::analytics::AADCPricingWorker& w, int mask) {
+                 auto o = w.kernelRecorder().options();
+                 o.cashflowFields = static_cast<uint8_t>(mask);
+                 w.kernelRecorder().setOptions(o);
+             }, py::arg("field_mask"))
+        .def("set_recorder_verbose",
+             [](ore::analytics::AADCPricingWorker& w, bool on) {
+                 auto o = w.kernelRecorder().options();
+                 o.verbose = on;
+                 w.kernelRecorder().setOptions(o);
+             }, py::arg("enable"));
 
     // ═══════════════════════════════════════════════════════════════════
     // ResultStorage (abstract base)
     // ═══════════════════════════════════════════════════════════════════
 
-    py::class_<ResultStorage, std::shared_ptr<ResultStorage>>(m, "ResultStorage")
+    py::class_<ResultStorage, std::shared_ptr<ResultStorage>>(m, "ResultStorage", py::module_local())
         .def("begin_store", &ResultStorage::beginStore)
         .def("end_store", &ResultStorage::endStore);
 
@@ -500,7 +769,12 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
     // InMemoryResultStorage
     // ═══════════════════════════════════════════════════════════════════
 
-    py::class_<InMemoryResultStorage, ResultStorage, std::shared_ptr<InMemoryResultStorage>>(m, "InMemoryResultStorage")
+    py::class_<InMemoryResultStorage, ResultStorage, std::shared_ptr<InMemoryResultStorage>>(m, "InMemoryResultStorage", py::module_local())
+        //! Push counters. The schema must be pushed ONCE per pack and never per
+        //! tick -- that is the regression the static/numeric split prevents.
+        .def("schema_push_count",    &InMemoryResultStorage::schemaPushCount)
+        .def("value_push_count",     &InMemoryResultStorage::valuePushCount)
+        .def("aggregate_push_count", &InMemoryResultStorage::aggregatePushCount)
         .def(py::init<>())
 
         .def("get_calculation_id", &InMemoryResultStorage::getCalculationId)
@@ -558,14 +832,14 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
         });
 
 #ifdef BUILD_HAZELCAST
-    py::class_<HazelcastResultStorage::Config>(m, "HazelcastConfig")
+    py::class_<HazelcastResultStorage::Config>(m, "HazelcastConfig", py::module_local())
         .def(py::init<>())
         .def_readwrite("cluster_name", &HazelcastResultStorage::Config::clusterName)
         .def_readwrite("address", &HazelcastResultStorage::Config::address)
         .def_readwrite("port", &HazelcastResultStorage::Config::port)
         .def_readwrite("map_name", &HazelcastResultStorage::Config::mapName);
 
-    py::class_<HazelcastResultStorage, ResultStorage, std::shared_ptr<HazelcastResultStorage>>(m, "HazelcastResultStorage")
+    py::class_<HazelcastResultStorage, ResultStorage, std::shared_ptr<HazelcastResultStorage>>(m, "HazelcastResultStorage", py::module_local())
         .def(py::init<const HazelcastResultStorage::Config&>());
 #endif
 }

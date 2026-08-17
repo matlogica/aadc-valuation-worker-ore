@@ -25,13 +25,23 @@
 
 void AADCT0LiveRiskKernel::setInputValue(size_t index, double value) {
     if (index < market_inputs.size()) {
-        ws->val(market_inputs[index].second) = _mm256_set1_pd(value);
+        // NG port: aadc-ng replay is SCALAR, so there is no AVX broadcast to
+        // build — and since issue #330 the 1-arg erased val() is a BY-VALUE
+        // read at the workspace's natural width, not an assignable reference.
+        // setVal() is the write route (and the only one that notes the
+        // dirty-write ledger on a partial-replay workspace).
+        ws->setVal(market_inputs[index].second, value);
     }
 }
 
 std::vector<double> AADCT0LiveRiskKernel::runForward() const {
     AADCDebugStart();
-    kernel_runner->forward();
+    // NG port: aadc-ng issue #332 removed KernelRunner. AADCFunctions itself
+    // is the canonical replay drive and is ComputeBlock-aware — it walks the
+    // tape-owned block tree, so SPECIALIZED blocks still dispatch their
+    // strategy — and the per-block state the runner used to hold now lives on
+    // the WORKSPACE, which is why the workspace is passed per call.
+    aadc_func->forward(*ws);
     AADCDebugStop();
     std::vector<double> results;
     results.reserve(trade_outputs.size());
@@ -44,18 +54,76 @@ std::vector<double> AADCT0LiveRiskKernel::runForward() const {
 }
 
 void AADCT0LiveRiskKernel::runReverse(const std::vector<double>& outputSeeds) {
-    kernel_runner->forward();
+    aadc_func->forward(*ws);
     ws->resetDiff();
     for (size_t i = 0; i < trade_outputs.size() && i < outputSeeds.size(); ++i) {
         double weight = (i < trade_weights.size()) ? trade_weights[i] : 1.0;
-        ws->diffp(trade_outputs[i].second)[0] = outputSeeds[i] * weight;
+        // NG port, two changes on this line:
+        //  1. A trade whose NPV came out PASSIVE (no dependence on any marked
+        //     input) interns as a constants-pool c-ref, whose bank carries NO
+        //     adjoint plane — diffp() hands back nullptr and writing through it
+        //     segfaults. The old flat d[] array let any index address
+        //     something; per-bank storage does not. Seeding such an output is
+        //     a no-op anyway: nothing is downstream of a constant.
+        //  2. The reverse walk is FLAG-GATED. A raw `diffp(out)[0] = seed`
+        //     writes the adjoint plane but leaves the live-bit clear, so the
+        //     walker treats the slot as unseeded and propagates nothing.
+        //     setDiff() writes the value AND sets the bit.
+        const auto& out_h = trade_outputs[i].second;
+        if (!aadcNG::detail::bankHasDiff(static_cast<uint8_t>(out_h.varIdx() & 0xFu)))
+            continue;
+        ws->setDiff(out_h, outputSeeds[i] * weight);
     }
-    kernel_runner->reverse();
+    aadc_func->reverse(*ws);
+
+}
+
+aadc_liverisk::CashflowCapabilities AADCT0LiveRiskKernel::cashflowCapabilities() const {
+    aadc_liverisk::CashflowCapabilities c;
+    // ORE records through real AADC, so flow amounts CAN be marked as outputs.
+    // Caveat worth knowing: several QuantExt engines apply AAD_PASSIVE to their
+    // own cf.amount (DiscountingFxForwardEngine among them), so for those
+    // products the undiscounted amount is a record-time constant and will not
+    // re-project on a tick. PV and PV-base remain live.
+    //
+    // Do NOT read that caveat as "flow amounts are passive". A FIXED coupon's
+    // amount is passive because it IS constant (notional x rate x accrual); a
+    // FLOATING coupon's amount is a function of the projection curve, has no
+    // AAD_PASSIVE on its path, and does re-project every tick. testdata/irswap
+    // pins both halves down -- see its README and python/test_cashflows_float.py.
+    c.markableFlows = true;
+    c.alwaysPresent = aadc_liverisk::HasAmount | aadc_liverisk::HasPresentValue |
+                      aadc_liverisk::HasPvBase | aadc_liverisk::HasDiscountFactor |
+                      aadc_liverisk::HasFxRate | aadc_liverisk::HasNotional |
+                      aadc_liverisk::HasAccrualDates;
+    c.backendId = "ore";
+    c.backendVersion = "1";
+    return c;
+}
+
+double AADCT0LiveRiskKernel::readFlowValue(size_t row, aadc_liverisk::FlowAmountField f) const {
+    // THE PLUGIN SEAM. Grouping, sign splitting, weights and accumulator layout
+    // live in core/CashflowBackend.hpp; this returns one number.
+    //
+    // No bank guard on the value read: a fully-passive output interns as a
+    // bank-0 c-ref whose value ws->val() resolves from the constants pool.
+    // bankHasDiff guards ADJOINTS, never values -- gating this would silently
+    // turn a good constant into 0.0.
+    const auto& m = cashflow_meta[row];
+    const int32_t oi = m.outputIndex[static_cast<size_t>(f)];
+    if (oi < 0) return m.recordingValue[static_cast<size_t>(f)];
+    return ws->val(cashflow_outputs[static_cast<size_t>(oi)].second);
 }
 
 double AADCT0LiveRiskKernel::getSensitivity(size_t inputIndex) const {
     if (inputIndex < market_inputs.size()) {
-        return ws->diffp(market_inputs[inputIndex].second)[0];
+        // Same null contract as runReverse: an input with no adjoint plane —
+        // a passive c-ref, or a NoDiff R-bank input — has no sensitivity to
+        // report, which is 0.0, not a crash.
+        const auto& h = market_inputs[inputIndex].second;
+        if (!aadcNG::detail::bankHasDiff(static_cast<uint8_t>(h.varIdx() & 0xFu)))
+            return 0.0;
+        if (const double* dp = ws->diffp(h)) return dp[0];
     }
     return 0.0;
 }
