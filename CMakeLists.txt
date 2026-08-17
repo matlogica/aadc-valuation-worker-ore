@@ -19,6 +19,20 @@ else()
     set(AADC_AVX2_FLAG -mavx2)
 endif()
 
+# NG PORT. Boost 1.84+ ships a `constexpr` ldexp path
+# (boost/math/ccmath/ldexp.hpp) that QuantLib pulls in transitively via
+# boost.math. idoubleNG is a non-literal type and cannot be used in constexpr
+# evaluation, so the build fails there. Disabling ccmath forces boost.math back
+# onto the runtime <cmath> path. Harmless on older boost (the define is unused).
+add_compile_definitions(BOOST_MATH_NO_CCMATH)
+
+# NG PORT. 1.x-shaped includes that survive across QL/ORE and this repo
+# (<aadc/idouble.h>, <aadc/aadc.h>, <aadc/computeblocks/KernelRunner.hpp>,
+# <aadcext/ql/levenbergmarquardt.hpp>, <aadcext/ql/solver1d.hpp>) resolve to
+# forwarders/shims in aadcng-compat/ rather than to an AADC 1.x SDK. Kept as a
+# separate directory so no ORE source needed editing just for the header swap.
+set(AADC_NG_COMPAT_DIR ${CMAKE_CURRENT_SOURCE_DIR}/aadcng-compat)
+
 # ─── Core (brings in AADC, aadc_valuation_core targets) ─────────────────────
 set(BUILD_VALUATION_TESTS OFF CACHE BOOL "" FORCE)
 set(BUILD_VALUATION_PYTHON OFF CACHE BOOL "" FORCE)
@@ -26,8 +40,17 @@ add_subdirectory(3rdparty/aadc-valuation-worker)
 
 # ─── ORE (QuantLib + QuantExt + OREData + OREAnalytics) ─────────────────────
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ORE/CMakeLists.txt")
-    # Disable ORE extras we don't need
-    set(ORE_BUILD_APP OFF CACHE BOOL "" FORCE)
+    # Build the stock ORE `ore` CLI too. It links the SAME AADC-patched ORE/QL
+    # libraries but never enters startRecording(), so idouble behaves as a plain
+    # double throughout and its numbers must match upstream ORE exactly. That
+    # makes it the reference this port is validated against:
+    #   * NPVs from `ore` vs `ore-aadc` isolates tape RECORDING/REPLAY defects
+    #     from ordinary pricing differences;
+    #   * `ore`'s sensitivity analytic is BUMP-AND-REVALUE, so its deltas are a
+    #     finite-difference reference for ore-aadc's adjoint deltas.
+    # (No AADC 1.x SDK is available to A/B against — it is a commercial download
+    # — so agreement with non-recording ORE is the strongest check obtainable.)
+    set(ORE_BUILD_APP ON CACHE BOOL "" FORCE)
     set(ORE_BUILD_SWIG OFF CACHE BOOL "" FORCE)
     set(ORE_BUILD_DOC OFF CACHE BOOL "" FORCE)
     set(ORE_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
@@ -51,9 +74,19 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ORE/CMakeLists.txt")
     endmacro()
 
     # Enable AADC patches in QuantLib (idouble as Real, ibool, curveId, etc.)
-    target_compile_definitions(ql_library PUBLIC AADC_QL AADC_ALLOW_TO_PASSIVE_BOOL QL_USE_STD_SHARED_PTR)
-    target_compile_options(ql_library PUBLIC ${AADC_AVX2_FLAG})
+    # NG PORT: 1.x's AADC_ALLOW_TO_PASSIVE_BOOL is spelled
+    # AADCNG_ALLOW_TO_PASSIVE_BOOL by aadc-ng.
+    target_compile_definitions(ql_library PUBLIC AADC_QL AADCNG_ALLOW_TO_PASSIVE_BOOL QL_USE_STD_SHARED_PTR)
+    # NG PORT: force-include ql/types.hpp into every TU that links ql_library so
+    # the boost/std interop rows for idoubleNG (fpclassify, signbit, promote
+    # traits, hash) are visible BEFORE any boost/math header arrives through a
+    # transitive QL include. Without this the ordering is per-TU luck.
+    target_compile_options(ql_library PUBLIC
+        ${AADC_AVX2_FLAG}
+        -include ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/ORE/QuantLib/ql/types.hpp)
     target_link_libraries(ql_library PUBLIC aadc)
+    # NG PORT: <aadc/...> and <aadcext/...> resolve into the compat shim tree.
+    target_include_directories(ql_library SYSTEM PUBLIC ${AADC_NG_COMPAT_DIR})
     # AADC extensions (LevenbergMarquardt etc.) need Eigen
     # Use vendored Eigen 3.4.0 (header-only, no build needed)
     set(EIGEN_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/eigen)

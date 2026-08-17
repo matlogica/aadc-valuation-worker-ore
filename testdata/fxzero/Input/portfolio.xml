@@ -1,0 +1,1803 @@
+<?xml version="1.0"?>
+<Portfolio>
+  <Trade id="FXFWD_0000_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9227833.63</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>10654982.7</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0001_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7066448.24</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>5769323.93</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0002_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2567653.0</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>2940686.76</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0003_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1415205.79</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>178212616.69</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0004_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9976017.71</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>11021763.74</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0005_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5167737.32</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>4375910.77</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0006_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4566027.96</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>5073861.59</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0007_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8157779.36</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>1036536231.41</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0008_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4749275.21</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>5207228.82</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0009_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3292737.03</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>2682237.24</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0010_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3443725.65</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>3835576.86</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0011_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2374342.85</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>290041208.16</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0012_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3363599.0</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>3624442.74</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0013_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5537454.52</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>4455668.48</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0014_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4878330.5</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>5390257.62</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0015_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8963935.34</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>1175025022.1</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0016_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7503248.05</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>8007413.8</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0017_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2325196.58</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>1930729.31</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0018_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1162648.4</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>1298837.55</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0019_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9369999.5</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>1207466559.73</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0020_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1101600.08</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>1242956.3</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0021_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4671464.47</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>3956506.18</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0022_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8461975.14</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>9078988.52</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0023_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2157983.76</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>281060774.74</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0024_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8870590.69</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>10011579.29</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0025_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8276610.35</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>6970966.79</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0026_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7143272.94</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>7589884.65</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0027_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8507209.34</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>1136372478.73</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0028_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3250988.24</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>3548242.35</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0029_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2963545.52</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>2372552.31</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0030_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6628288.83</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>7301020.38</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0031_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7329476.79</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>918257184.22</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0032_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5624125.55</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>6612436.26</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0033_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1412347.51</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>1133295.89</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0034_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3058310.52</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>3262302.89</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0035_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7485288.34</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>949784464.19</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0036_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4644313.27</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>5529691.22</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0037_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5369455.06</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>4174762.05</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0038_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6869812.0</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>8012021.29</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0039_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7921268.56</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>1052301951.62</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0040_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7545269.49</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>8592922.61</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0041_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7200010.7</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>5503083.38</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0042_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5044177.65</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>5402944.79</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0043_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4487352.73</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>555861126.75</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0044_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1579388.3</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>1831254.93</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0045_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7787596.63</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>6452156.2</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0046_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4565094.47</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>4945512.92</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0047_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4404328.14</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>589620964.62</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0048_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2127367.4</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>2542208.3</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0049_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1285641.74</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>1071275.12</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0050_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5843635.61</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>6472106.93</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0051_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2856565.4</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>374467209.7</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0052_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9323815.33</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>10314218.97</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0053_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4803367.86</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>3954108.41</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0054_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2548954.27</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>2842479.1</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0055_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3064332.9</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>408964348.92</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0056_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2340812.24</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>2717013.54</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0057_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3428727.03</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>2852947.76</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0058_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8537700.35</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>9809689.64</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0059_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2009970.52</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>263145527.41</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0060_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2588855.91</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>2954534.4</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0061_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2079050.75</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>1761240.82</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0062_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5805495.17</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>6679239.61</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0063_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8027344.51</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>983081091.47</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0064_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4907218.14</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>5723710.54</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0065_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9566797.14</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>7905494.12</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0066_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7682850.81</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>8354654.65</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0067_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6704262.42</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>853052790.67</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0068_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8951238.39</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>9825658.01</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0069_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5269259.87</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>4406629.34</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0070_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3743679.56</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>4034346.33</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0071_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1822750.92</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>230289654.06</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0072_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7360398.44</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>8136626.06</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0073_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7116000.49</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>5511128.9</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0074_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9412741.17</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>10289754.5</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0075_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1148263.92</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>154715174.46</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0076_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4362892.39</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>4953414.24</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0077_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1249197.96</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>1046320.72</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0078_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3252749.47</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>3756805.29</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0079_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1265472.24</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>169980363.6</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0080_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1236541.38</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>1408832.4</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0081_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5425446.2</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>4477387.45</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0082_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4707175.89</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>5174165.4</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0083_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6489793.67</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>861111473.34</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0084_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4292843.95</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>4763395.45</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0085_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5779864.93</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>4626481.32</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0086_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7015182.53</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>7870164.92</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0087_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8239138.59</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>1051714028.35</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0088_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4685590.14</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>5154945.7</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0089_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1468150.55</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>1161687.34</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0090_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7645488.87</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>8847352.07</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0091_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3627446.31</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>441477054.53</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0092_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5289369.4</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>6195517.72</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0093_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8066728.39</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>6926923.87</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0094_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3270833.31</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>3513247.85</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0095_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4315355.05</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>579263826.88</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0096_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9362374.12</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>10675484.54</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0097_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6331186.09</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>5277803.35</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0098_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8271371.02</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>9041220.61</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0099_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2505439.8</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>303903859.74</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0100_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5146364.02</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>5954214.51</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0101_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9740595.47</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>7580988.57</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0102_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9317937.67</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>10349172.47</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0103_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8193649.79</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>987145280.58</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0104_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7916237.24</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>8976545.97</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0105_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7601861.3</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>6460289.79</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0106_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4646890.11</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>5464724.18</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0107_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5416677.48</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>659708812.4</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0108_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3647153.8</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>4354490.1</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0109_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8643083.02</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>6983006.06</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0110_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1464727.31</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>1583490.33</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0111_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4841986.94</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>601860371.13</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0112_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4555882.33</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>5413167.26</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0113_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1391886.73</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>1168726.92</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0114_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4712655.22</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>5465539.59</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0115_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8312488.19</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>1114542398.2</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0116_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3917724.12</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>4558934.11</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0117_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5346066.96</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>4327309.75</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0118_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9950050.69</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>10966697.12</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0119_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2156815.54</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>285307840.91</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0120_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3940843.9</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>4493302.92</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0121_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6619118.0</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>5419528.63</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0122_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4705857.13</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>5355778.35</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0123_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1533926.2</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>188883828.25</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0124_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6742750.09</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>7496414.24</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0125_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4266136.7</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>3597863.45</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0126_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2546122.22</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>2863282.48</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0127_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5453596.87</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>692513442.37</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0128_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9075678.84</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>10614133.46</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0129_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8354543.12</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>6933318.37</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0130_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5705868.09</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>6093039.77</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0131_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2500222.4</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>319062273.76</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0132_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3683544.3</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>4085426.35</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0133_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7244824.25</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>5717716.73</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0134_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7623718.59</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>8992801.22</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0135_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5736698.7</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>719137845.87</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0136_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7764972.3</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>8390169.04</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0137_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6700971.73</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>5606461.81</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0138_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2318000.99</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>2579019.49</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0139_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2359837.41</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>316882618.08</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0140_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9844076.67</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>11430567.75</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0141_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7683951.56</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>6326504.68</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0142_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1552805.51</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>1689713.27</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0143_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3413144.63</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>429232966.07</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0144_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1825758.29</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>2120693.11</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0145_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4743619.94</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>3897723.4</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0146_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7830584.86</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>8503999.5</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0147_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1720993.8</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>219988180.29</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0148_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1639073.92</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>1926947.75</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0149_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9897116.27</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>8085082.94</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0150_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8693373.37</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>9481688.47</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0151_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7969816.61</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>1014813087.08</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0152_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9097988.09</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>10276787.11</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0153_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4695248.08</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>3962606.26</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0154_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1069842.5</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>1203802.83</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0155_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4009349.1</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>521636970.07</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0156_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2242383.53</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>2645050.58</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0157_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1516026.19</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>1257216.26</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0158_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6435061.39</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>7640483.52</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0159_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1051063.88</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>140931191.93</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0160_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9712181.6</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>10909489.64</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0161_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8947770.82</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>6883153.23</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0162_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4640639.12</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>5306575.47</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0163_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1533647.36</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>202321891.44</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0164_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1135099.16</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>1268851.3</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0165_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9844805.93</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>7962547.95</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0166_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3059960.06</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>3342333.17</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0167_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5248272.61</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>638020020.81</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0168_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5362675.62</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>5905480.28</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0169_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3071149.41</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>2358231.21</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0170_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5713734.18</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>6783505.2</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0171_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5726244.22</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>755006800.68</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0172_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7516341.15</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>8002821.3</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0173_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6868854.02</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>5856968.79</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0174_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7053862.04</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>8013744.53</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0175_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2032450.66</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>263437984.51</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0176_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7482692.1</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>8804150.49</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0177_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3827188.61</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>3235673.65</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0178_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4490390.27</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>5262059.35</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0179_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4627064.72</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>582216562.22</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0180_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3955016.78</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>4605704.05</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0181_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2527517.21</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>1951445.49</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0182_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>8449679.55</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>9347280.56</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0183_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2601895.63</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>332074418.03</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0184_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2507254.24</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>2906103.23</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0185_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>4460697.54</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>3636463.23</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0186_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5369825.76</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>6303445.15</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0187_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5059790.7</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>657968331.67</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0188_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7361111.07</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>8553552.17</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0189_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7478670.61</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>6347028.09</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0190_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>7267032.4</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>8246940.85</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0191_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>1219703.72</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>154012725.43</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0192_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>2278623.44</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>2587297.16</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0193_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9234440.79</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>7867835.9</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0194_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2019-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9986715.94</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>11502699.42</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0195_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2021-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6395063.47</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>835882087.02</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0196_EURUSD">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2023-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>5484140.55</BoughtAmount>
+      <SoldCurrency>USD</SoldCurrency><SoldAmount>6403671.88</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0197_EURGBP">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2026-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>6518530.5</BoughtAmount>
+      <SoldCurrency>GBP</SoldCurrency><SoldAmount>5505407.45</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0198_EURCHF">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2017-02-06</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>3994441.37</BoughtAmount>
+      <SoldCurrency>CHF</SoldCurrency><SoldAmount>4361163.04</SoldAmount>
+    </FxForwardData>
+  </Trade>
+  <Trade id="FXFWD_0199_EURJPY">
+    <TradeType>FxForward</TradeType>
+    <Envelope><CounterParty>CP</CounterParty><NettingSetId>NS</NettingSetId><AdditionalFields/></Envelope>
+    <FxForwardData>
+      <ValueDate>2018-02-05</ValueDate>
+      <BoughtCurrency>EUR</BoughtCurrency><BoughtAmount>9843141.15</BoughtAmount>
+      <SoldCurrency>JPY</SoldCurrency><SoldAmount>1289332703.62</SoldAmount>
+    </FxForwardData>
+  </Trade>
+</Portfolio>

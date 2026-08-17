@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<!--
+  Stripped TodaysMarket for FX-only benchmarks.
+  Only the xois_eur configuration is kept (referenced by ore.xml), with
+  EUR-collateralized discounting curves for EUR/USD/GBP/CHF/JPY and the
+  cross-pair FX spots needed to convert leg PVs into the EUR base currency.
+  All other market objects (caps, swaptions, equity, credit, commodity,
+  inflation, etc.) removed so that kernel recording is fast (<400 inputs vs
+  ~3,000 in the full Examples/Exposure market).
+-->
+<TodaysMarket>
+  <Configuration id="default">
+    <DiscountingCurvesId>xois_eur</DiscountingCurvesId>
+    <YieldCurvesId>xois_eur</YieldCurvesId>
+    <FxSpotsId>default</FxSpotsId>
+  </Configuration>
+  <Configuration id="xois_eur">
+    <DiscountingCurvesId>xois_eur</DiscountingCurvesId>
+    <YieldCurvesId>xois_eur</YieldCurvesId>
+    <FxSpotsId>default</FxSpotsId>
+  </Configuration>
+
+  <YieldCurves id="xois_eur">
+    <YieldCurve name="BENCHMARK_EUR">Yield/EUR/BENCHMARK_EUR</YieldCurve>
+  </YieldCurves>
+
+  <!-- in-currency OIS discount curves (1D self-discounted) — no foreign or
+       projection-curve dependencies, so the kernel records minimal market. -->
+  <DiscountingCurves id="xois_eur">
+    <DiscountingCurve currency="EUR">Yield/EUR/EUR1D</DiscountingCurve>
+    <DiscountingCurve currency="USD">Yield/USD/USD1D</DiscountingCurve>
+    <DiscountingCurve currency="GBP">Yield/GBP/GBP1D</DiscountingCurve>
+    <DiscountingCurve currency="CHF">Yield/CHF/CHF1D</DiscountingCurve>
+    <DiscountingCurve currency="JPY">Yield/JPY/JPY1D</DiscountingCurve>
+  </DiscountingCurves>
+
+  <FxSpots id="default">
+    <FxSpot pair="EURUSD">FX/EUR/USD</FxSpot>
+    <FxSpot pair="EURGBP">FX/EUR/GBP</FxSpot>
+    <FxSpot pair="EURCHF">FX/EUR/CHF</FxSpot>
+    <FxSpot pair="EURJPY">FX/EUR/JPY</FxSpot>
+    <FxSpot pair="GBPUSD">FX/GBP/USD</FxSpot>
+    <FxSpot pair="USDCHF">FX/USD/CHF</FxSpot>
+  </FxSpots>
+</TodaysMarket>

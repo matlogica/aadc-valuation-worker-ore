@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<Simulation>
+  <Market>
+    <BaseCurrency>EUR</BaseCurrency>
+    <Currencies>
+      <Currency>EUR</Currency><Currency>USD</Currency><Currency>GBP</Currency>
+      <Currency>CHF</Currency><Currency>JPY</Currency>
+    </Currencies>
+    <YieldCurves>
+      <Configuration>
+        <Tenors>6M,1Y,2Y,3Y,5Y,7Y,10Y,15Y,20Y</Tenors>
+        <Interpolation>LogLinear</Interpolation>
+        <Extrapolation>Y</Extrapolation>
+      </Configuration>
+    </YieldCurves>
+    <Indices/>
+    <FxRates>
+      <CurrencyPairs>
+        <CurrencyPair>EURUSD</CurrencyPair><CurrencyPair>EURGBP</CurrencyPair>
+        <CurrencyPair>EURCHF</CurrencyPair><CurrencyPair>EURJPY</CurrencyPair>
+      </CurrencyPairs>
+    </FxRates>
+    <AggregationScenarioDataCurrencies><Currency>EUR</Currency></AggregationScenarioDataCurrencies>
+  </Market>
+</Simulation>
