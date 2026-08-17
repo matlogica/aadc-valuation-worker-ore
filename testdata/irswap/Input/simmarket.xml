@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<Simulation><Market>
+  <BaseCurrency>EUR</BaseCurrency>
+  <Currencies><Currency>EUR</Currency></Currencies>
+  <YieldCurves><Configuration><Tenors>1M,3M,6M,1Y,2Y,3Y,5Y,7Y,10Y,15Y,20Y,30Y</Tenors><Interpolation>LogLinear</Interpolation><Extrapolation>FlatFwd</Extrapolation></Configuration></YieldCurves>
+  <Indices><Index>EUR-EURIBOR-6M</Index></Indices>
+  <FxRates><Simulate>false</Simulate><CurrencyPairs/></FxRates>
+</Market></Simulation>

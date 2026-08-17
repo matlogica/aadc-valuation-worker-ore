@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<!-- Two EUR curves, both built DIRECTLY from quoted zero rates (Direct/Zero
+     segments), exactly as in the fxzero fixture: no instrument bootstrap, so
+     the tape carries no root-solver blocks and a sensitivity flows cleanly
+     quote -> zero -> DF -> NPV.
+
+     The point of THIS fixture is the second curve. EUR-EURIBOR-6M is the
+     FORECAST curve, and a floating coupon's amount is a function of it. That
+     makes the coupon amount an active value on the tape, which is what lets it
+     be marked as an output and re-read from the kernel on every tick. Compare
+     with a fixed coupon, whose amount is notional x rate x accrual -- static
+     data, constant, nothing to differentiate. -->
+<CurveConfiguration>
+  <YieldCurves>
+
+    <YieldCurve>
+      <CurveId>EUR-ZERO</CurveId>
+      <CurveDescription>EUR discount curve (direct, no bootstrap)</CurveDescription>
+      <Currency>EUR</Currency>
+      <DiscountCurve></DiscountCurve>
+      <Segments>
+        <Direct>
+          <Type>Zero</Type>
+          <Quotes>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/1M</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/3M</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/6M</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/1Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/2Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/3Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/5Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/7Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/10Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/15Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/20Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-ZERO/A365/30Y</Quote>
+          </Quotes>
+          <Conventions>EUR-ZERO-TENOR</Conventions>
+        </Direct>
+      </Segments>
+      <InterpolationVariable>Zero</InterpolationVariable>
+      <InterpolationMethod>Linear</InterpolationMethod>
+      <YieldCurveDayCounter>A365</YieldCurveDayCounter>
+      <Extrapolation>true</Extrapolation>
+    </YieldCurve>
+
+    <YieldCurve>
+      <CurveId>EUR-EURIBOR-6M</CurveId>
+      <CurveDescription>EUR 6M forecast curve (direct, no bootstrap)</CurveDescription>
+      <Currency>EUR</Currency>
+      <DiscountCurve></DiscountCurve>
+      <Segments>
+        <Direct>
+          <Type>Zero</Type>
+          <Quotes>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/1M</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/3M</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/6M</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/1Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/2Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/3Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/5Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/7Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/10Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/15Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/20Y</Quote>
+            <Quote>ZERO/RATE/EUR/EUR-EURIBOR-6M/A365/30Y</Quote>
+          </Quotes>
+          <Conventions>EUR-ZERO-TENOR</Conventions>
+        </Direct>
+      </Segments>
+      <InterpolationVariable>Zero</InterpolationVariable>
+      <InterpolationMethod>Linear</InterpolationMethod>
+      <YieldCurveDayCounter>A365</YieldCurveDayCounter>
+      <Extrapolation>true</Extrapolation>
+    </YieldCurve>
+
+  </YieldCurves>
+</CurveConfiguration>

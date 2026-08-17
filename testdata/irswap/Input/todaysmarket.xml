@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!-- One discount curve and one FORECAST curve. The IndexForwardingCurves
+     mapping is the bit that matters here: it is what makes a floating coupon's
+     projected fixing a function of quoted market data, and therefore an active
+     value on the tape rather than a record-time constant. -->
+<TodaysMarket>
+  <Configuration id="default">
+    <DiscountingCurvesId>zero</DiscountingCurvesId>
+    <IndexForwardingCurvesId>zero</IndexForwardingCurvesId>
+  </Configuration>
+  <DiscountingCurves id="zero">
+    <DiscountingCurve currency="EUR">Yield/EUR/EUR-ZERO</DiscountingCurve>
+  </DiscountingCurves>
+  <IndexForwardingCurves id="zero">
+    <Index name="EUR-EURIBOR-6M">Yield/EUR/EUR-EURIBOR-6M</Index>
+  </IndexForwardingCurves>
+</TodaysMarket>

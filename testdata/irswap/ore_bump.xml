@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<!-- EUR interest-rate swap fixture. Curves come DIRECTLY from quoted zero
+     rates, so no bootstrap and no root-solver blocks on the tape.
+
+     Exists to exercise a FLOATING leg, which the fx / fxzero / fxbig fixtures
+     cannot: they are 100% FxForward, and DiscountingFxForwardEngine applies
+     AAD_PASSIVE to its own cf.amount. This fixture is the counter-example. -->
+<ORE>
+  <Setup>
+    <Parameter name="asofDate">2016-02-05</Parameter>
+    <Parameter name="inputPath">Input</Parameter>
+    <Parameter name="outputPath">Output</Parameter>
+    <Parameter name="logFile">log.txt</Parameter>
+    <Parameter name="logMask">31</Parameter>
+    <Parameter name="marketDataFile">market_bump.txt</Parameter>
+    <Parameter name="fixingDataFile">fixings.txt</Parameter>
+    <Parameter name="implyTodaysFixings">Y</Parameter>
+    <Parameter name="curveConfigFile">curveconfig.xml</Parameter>
+    <Parameter name="conventionsFile">conventions.xml</Parameter>
+    <Parameter name="marketConfigFile">todaysmarket.xml</Parameter>
+    <Parameter name="pricingEnginesFile">../../../3rdparty/ORE/Examples/Input/pricingengine.xml</Parameter>
+    <Parameter name="portfolioFile">portfolio.xml</Parameter>
+    <Parameter name="observationModel">None</Parameter>
+    <Parameter name="continueOnError">false</Parameter>
+    <Parameter name="currencyConfiguration">../../../3rdparty/ORE/Examples/Input/currencies.xml</Parameter>
+  </Setup>
+  <Markets><Parameter name="pricing">default</Parameter></Markets>
+  <Analytics>
+    <Analytic type="npv"><Parameter name="active">Y</Parameter><Parameter name="baseCurrency">EUR</Parameter></Analytic>
+    <Analytic type="cashflow"><Parameter name="active">Y</Parameter></Analytic>
+    <Analytic type="sensitivity">
+      <Parameter name="active">Y</Parameter>
+      <Parameter name="baseCurrency">EUR</Parameter>
+      <Parameter name="marketConfigFile">simmarket.xml</Parameter>
+      <Parameter name="sensitivityConfigFile">sensitivity.xml</Parameter>
+      <Parameter name="recalibrateModels">N</Parameter>
+    </Analytic>
+  </Analytics>
+</ORE>

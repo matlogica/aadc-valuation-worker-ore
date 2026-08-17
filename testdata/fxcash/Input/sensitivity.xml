@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<SensitivityAnalysis>
+  <UseSpreadedTermStructures>true</UseSpreadedTermStructures>
+  <DiscountCurves>
+    <DiscountCurve ccy="EUR"><ShiftType>Absolute</ShiftType><ShiftSize>0.0001</ShiftSize><ShiftScheme>Central</ShiftScheme><ShiftTenors>1M,3M,6M,1Y,2Y,3Y,5Y,7Y,10Y,15Y,20Y,30Y</ShiftTenors></DiscountCurve>
+    <DiscountCurve ccy="USD"><ShiftType>Absolute</ShiftType><ShiftSize>0.0001</ShiftSize><ShiftScheme>Central</ShiftScheme><ShiftTenors>1M,3M,6M,1Y,2Y,3Y,5Y,7Y,10Y,15Y,20Y,30Y</ShiftTenors></DiscountCurve>
+    <DiscountCurve ccy="GBP"><ShiftType>Absolute</ShiftType><ShiftSize>0.0001</ShiftSize><ShiftScheme>Central</ShiftScheme><ShiftTenors>1M,3M,6M,1Y,2Y,3Y,5Y,7Y,10Y,15Y,20Y,30Y</ShiftTenors></DiscountCurve>
+    <DiscountCurve ccy="CHF"><ShiftType>Absolute</ShiftType><ShiftSize>0.0001</ShiftSize><ShiftScheme>Central</ShiftScheme><ShiftTenors>1M,3M,6M,1Y,2Y,3Y,5Y,7Y,10Y,15Y,20Y,30Y</ShiftTenors></DiscountCurve>
+    <DiscountCurve ccy="JPY"><ShiftType>Absolute</ShiftType><ShiftSize>0.0001</ShiftSize><ShiftScheme>Central</ShiftScheme><ShiftTenors>1M,3M,6M,1Y,2Y,3Y,5Y,7Y,10Y,15Y,20Y,30Y</ShiftTenors></DiscountCurve>
+  </DiscountCurves>
+  <FxSpots>
+    <FxSpot ccypair="USDEUR"><ShiftType>Relative</ShiftType><ShiftSize>0.01</ShiftSize><ShiftScheme>Central</ShiftScheme></FxSpot>
+    <FxSpot ccypair="GBPEUR"><ShiftType>Relative</ShiftType><ShiftSize>0.01</ShiftSize><ShiftScheme>Central</ShiftScheme></FxSpot>
+    <FxSpot ccypair="CHFEUR"><ShiftType>Relative</ShiftType><ShiftSize>0.01</ShiftSize><ShiftScheme>Central</ShiftScheme></FxSpot>
+    <FxSpot ccypair="JPYEUR"><ShiftType>Relative</ShiftType><ShiftSize>0.01</ShiftSize><ShiftScheme>Central</ShiftScheme></FxSpot>
+  </FxSpots>
+  <CrossGammaFilter/>
+</SensitivityAnalysis>
