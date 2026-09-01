@@ -94,6 +94,31 @@ void AADCT0LiveRiskKernel::runReverse(const std::vector<double>& outputSeeds) {
 
 }
 
+aadc_liverisk::CompileStats AADCT0LiveRiskKernel::compileKernel(int backend) {
+    aadc_liverisk::CompileStats s;
+    if (!aadc_func) return s;
+#ifdef AADCNG_HAS_HOST_JIT_BACKEND
+    const CAADNG_CompileBackend host = aadcNG::hostScalarJitBackend();
+#else
+    // SDK predates aadc-ng#659. Fall back to the portable C backend: always
+    // present, always correct, merely slower to install. NOT to a hardcoded JIT
+    // id -- those are arch-paired and the wrong one installs zero segments
+    // silently.
+    const CAADNG_CompileBackend host = CAADNG_Backend_CScalarF64;
+#endif
+    const CAADNG_CompileBackend be =
+        backend < 0 ? host : static_cast<CAADNG_CompileBackend>(backend);
+    auto r = aadc_func->compile(be);
+    s.forward_kernels = r.forward_kernels;
+    s.reverse_kernels = r.reverse_kernels;
+    // CONTRACT (CommonTypes.hpp): compiled=false when nothing was installed.
+    // compile() returns {0,0} WITHOUT throwing for a tape that is not stopped,
+    // an unsupported backend id, or a wrong-arch JIT -- reporting success there
+    // would show N kernels "compiled" with zero segments behind them.
+    s.compiled = (r.forward_kernels + r.reverse_kernels) > 0;
+    return s;
+}
+
 aadc_liverisk::CashflowCapabilities AADCT0LiveRiskKernel::cashflowCapabilities() const {
     aadc_liverisk::CashflowCapabilities c;
     // ORE records through real AADC, so flow amounts CAN be marked as outputs.

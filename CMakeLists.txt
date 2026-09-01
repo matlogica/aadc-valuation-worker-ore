@@ -151,6 +151,35 @@ endif()
 target_compile_options(ore-aadc PRIVATE ${AADC_AVX2_FLAG})
 target_include_directories(ore-aadc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+# ─── SDK feature detection: host-native scalar JIT selector (aadc-ng #659) ────
+# hostScalarJitBackend() arrived with aadc-ng#659; older SDKs do not have it.
+# Detect rather than pin a version, so the tree builds against either. When
+# absent, compileKernel() falls back to CAADNG_Backend_CScalarF64 -- always
+# present, always correct, merely slower to install. NEVER to a hardcoded JIT
+# id: those are arch-paired and the wrong one installs zero segments silently.
+get_target_property(_aadc_inc aadc INTERFACE_INCLUDE_DIRECTORIES)
+# UNSET THE CACHE FIRST. find_file writes a cached FILEPATH and skips the search
+# entirely when it is already set, so re-running cmake in an existing build dir
+# against a DIFFERENT SDK keeps the old header and the old answer. Both
+# directions are bad: a stale TRUE against an SDK without the symbol is a hard
+# compile error at hostScalarJitBackend(); a stale FALSE against one that has it
+# silently selects the C backend -- measured at 110 s against 0.10 s for 200
+# kernels -- with no diagnostic beyond a STATUS line nobody reads on a rebuild.
+unset(_aadc_api_hdr CACHE)
+find_file(_aadc_api_hdr aadcNG/apiNG.h
+          HINTS ${_aadc_inc} ${CMAKE_PREFIX_PATH}
+          PATH_SUFFIXES include NO_DEFAULT_PATH)
+set(AADCNG_HAS_HOST_JIT FALSE)
+if(_aadc_api_hdr)
+    file(READ "${_aadc_api_hdr}" _aadc_api_src)
+    if(_aadc_api_src MATCHES "CAADNG_Ctl_HostScalarJitBackend")
+        set(AADCNG_HAS_HOST_JIT TRUE)
+        target_compile_definitions(aadc_valuation_ore PUBLIC AADCNG_HAS_HOST_JIT_BACKEND=1)
+    endif()
+endif()
+message(STATUS "aadc-ng #659 host-native scalar JIT selector: ${AADCNG_HAS_HOST_JIT}")
+
+
 add_executable(per-trade-kernel-cost tools/per_trade_kernel_cost.cpp)
 target_link_libraries(per-trade-kernel-cost PRIVATE aadc_valuation_ore Boost::filesystem)
 target_compile_options(per-trade-kernel-cost PRIVATE ${AADC_AVX2_FLAG})

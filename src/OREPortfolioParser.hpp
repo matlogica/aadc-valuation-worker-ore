@@ -13,6 +13,7 @@
 
 #include <ql/shared_ptr.hpp>
 
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -65,6 +66,21 @@ public:
      * \throws std::runtime_error if XML parsing fails
      */
     void parse(const std::string& xml);
+
+    //! Parse and ADD to the trades already held, instead of replacing them.
+    /*! Required by AADCPricingWorkerT's trade-batching path (batch size > 1),
+        which merges several addTrades() payloads into one kernel. */
+    void appendParse(const std::string& xml);
+
+    //! Copy the first `n` trades into a new parser, WITHOUT removing them.
+    /*! Paired with dropFirst(): the batching path records the chunk and only
+        commits the removal once recording succeeded, so a failed record leaves
+        the pending batch recoverable instead of destroying it. Required
+        alongside appendParse() for batch size > 1. */
+    std::unique_ptr<OREPortfolioParser> copyFirst(size_t n) const;
+
+    //! Drop the first `n` trades -- the commit half of the pair.
+    void dropFirst(size_t n);
 
     //! Parse portfolio from XML file
     /*!

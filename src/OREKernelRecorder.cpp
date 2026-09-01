@@ -14,8 +14,6 @@
 #include <ql/errors.hpp>
 #include <orea/app/portfolioanalyser.hpp>
 #include <aadcNG/ComputeBlocks.h>
-#include <deque>
-#include <optional>
 #include <set>
 
 #include <iostream>
@@ -49,7 +47,6 @@ OREKernelRecorder::record(const QuantLib::ext::shared_ptr<ore::data::Portfolio>&
 
 void OREKernelRecorder::warmMarketForThinRecording() {
     if (marketWarmed_) return;
-    marketWarmed_ = true;
 
     QL_REQUIRE(!idouble::isRecording(),
                "warmMarketForThinRecording: must run OUTSIDE a recording session");
@@ -78,6 +75,13 @@ void OREKernelRecorder::warmMarketForThinRecording() {
             }
         }
     }
+    // Set only once the work is DONE. Set on entry, a throw from the
+    // QL_REQUIREs above (recording already active, or no market built)
+    // propagated out of record() and left the flag true, so the next record()
+    // skipped warming entirely and let lazy curves bootstrap onto a trade's
+    // tape -- exactly what this function exists to prevent.
+    marketWarmed_ = true;
+
     if (options_.verbose)
         std::cout << options_.context << ": warmed " << warmed
                   << " discount curves off-tape (" << failed << " unavailable)"
@@ -290,8 +294,6 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
                 quote->setValue(val);
                 nSimInputs++;
             }
-            // Close the last curve block BEFORE the trades are priced, so the
-            // pricing does not land inside one curve's segment.
             auto t2 = std::chrono::steady_clock::now();
             if (options_.verbose)
                 std::cout << options_.context << ": Marked " << nSimInputs
