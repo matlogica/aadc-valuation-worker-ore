@@ -50,7 +50,7 @@ $PWD/build/3rdparty/ORE/QuantLib/ql:$PWD/build/3rdparty/ORE/QuantExt/qle:\
 $PWD/build/3rdparty/ORE/OREData/ored:$PWD/build/3rdparty/ORE/OREAnalytics/orea
 unset AADC_FD_CHECK          # arms print marks; forces the interpreter
 
-PYTHONPATH=$PWD/build/python python3 -m pytest python/ -q     # 83 tests
+PYTHONPATH=$PWD/build/python python3 -m pytest python/ -q     # 84 tests
 ```
 
 `AADC_FD_CHECK` must stay unset outside a deliberate finite-difference check: it

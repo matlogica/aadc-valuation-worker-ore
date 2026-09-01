@@ -80,12 +80,20 @@ For Windows builds see [BUILD_WINDOWS.md](BUILD_WINDOWS.md).
 
 Drop-in replacement for the ORE app — point it at any `ore.xml`:
 
+**Run this first — every command in this README needs it.** ORE builds four
+shared libraries in-tree and does not install them, so each directory must be on
+the path alongside the SDK and Boost.
+
 ```bash
-# ORE builds four shared libraries in-tree and does not install them, so each
-# directory must be on the path alongside the SDK and Boost.
-export LD_LIBRARY_PATH=/path/to/aadc-ng-sdk/lib:/opt/boost/lib:build:\
+SDK=/path/to/aadc-ng-sdk          # the aadc-ng SDK, a separate download
+BOOST=/opt/boost                  # Boost >= 1.75
+export LDPATH="$SDK/lib:$BOOST/lib:build:\
 build/3rdparty/ORE/QuantLib/ql:build/3rdparty/ORE/QuantExt/qle:\
-build/3rdparty/ORE/OREData/ored:build/3rdparty/ORE/OREAnalytics/orea
+build/3rdparty/ORE/OREData/ored:build/3rdparty/ORE/OREAnalytics/orea"
+export LD_LIBRARY_PATH="$LDPATH"
+```
+
+```bash
 build/ore-aadc testdata/fx/ore.xml
 # Output/npv.csv + Output/sensitivity.csv (or whatever ore.xml configures)
 ```
@@ -93,11 +101,8 @@ build/ore-aadc testdata/fx/ore.xml
 ### Python
 
 ```bash
-# ORE builds four shared libraries in-tree and does not install them, so each
-# directory must be on the path alongside the SDK and Boost.
-export LD_LIBRARY_PATH=/path/to/aadc-ng-sdk/lib:/opt/boost/lib:build:\
-build/3rdparty/ORE/QuantLib/ql:build/3rdparty/ORE/QuantExt/qle:\
-build/3rdparty/ORE/OREData/ored:build/3rdparty/ORE/OREAnalytics/orea
+# needs $LDPATH from "Run this first" above
+export LD_LIBRARY_PATH="$LDPATH"
 export PYTHONPATH=build/python
 python3
 >>> import aadc_ore_pricing as a
@@ -190,7 +195,7 @@ metadata only and never a cashflow field.
 ## Test suite
 
 ```bash
-LD_LIBRARY_PATH=$LDPATH PYTHONPATH=build/python python3 -m pytest python/ -q   # 83 tests
+LD_LIBRARY_PATH=$LDPATH PYTHONPATH=build/python python3 -m pytest python/ -q   # 84 tests
 ```
 
 | file | covers |

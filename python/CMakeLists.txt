@@ -2,8 +2,14 @@
 
 if(MSVC)
     set(AADC_AVX2_FLAG /arch:AVX2)
-else()
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|i.86)$")
     set(AADC_AVX2_FLAG -mavx2)
+else()
+    # X86-ONLY. Set for every non-MSVC compiler, this stopped the build dead at
+    # the first QuantLib source file on Apple Silicon: clang rejects the flag
+    # outright ("unsupported option '-mavx2' for target 'arm64-apple-darwin'").
+    # aadc-ng is architecture-aware by itself; only this flag was not.
+    set(AADC_AVX2_FLAG "")
 endif()
 
 pybind11_add_module(aadc_ore_pricing pyaadc_ore_worker.cpp)

@@ -602,6 +602,15 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
         .value("SCOPE_ONLY", CashflowDetail::ScopeOnly)
         .value("PER_FLOW",   CashflowDetail::PerFlow);
 
+    // The set_cashflow_fields() mask. Exported because it was int-only before,
+    // so callers had to hardcode 1/2/4 against a C++ header they do not have.
+    // Masking off PRESENT_VALUE_BASE stops the report reconciling to the NPV;
+    // get_cashflow_aggregates()["PartialCoverage"] reports that.
+    m.attr("FLOW_FIELD_AMOUNT")             = int(aadc_liverisk::FlowFieldAmount);
+    m.attr("FLOW_FIELD_PRESENT_VALUE")      = int(aadc_liverisk::FlowFieldPresentValue);
+    m.attr("FLOW_FIELD_PRESENT_VALUE_BASE") = int(aadc_liverisk::FlowFieldPresentValueBase);
+    m.attr("FLOW_FIELDS_DEFAULT")           = int(aadc_liverisk::FlowFieldsDefault);
+
     // ═══════════════════════════════════════════════════════════════════
     // CalculateOptions
     // ═══════════════════════════════════════════════════════════════════
@@ -754,6 +763,21 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
              [](ore::analytics::AADCPricingWorker& w, bool on) {
                  auto o = w.kernelRecorder().options();
                  o.verbose = on;
+                 w.kernelRecorder().setOptions(o);
+             }, py::arg("enable"))
+        .def("set_filter_unused_market_inputs",
+             [](ore::analytics::AADCPricingWorker& w, bool on) {
+                 // RECORD-TIME switch: which quotes become tape leaves is fixed
+                 // at stopRecording(), so set this BEFORE add_trades().
+                 auto o = w.kernelRecorder().options();
+                 o.filterUnusedMarketInputs = on;
+                 w.kernelRecorder().setOptions(o);
+             }, py::arg("enable"))
+        .def("set_use_thin_market",
+             [](ore::analytics::AADCPricingWorker& w, bool on) {
+                 // RECORD-TIME: chooses which values become kernel inputs.
+                 auto o = w.kernelRecorder().options();
+                 o.useThinMarket = on;
                  w.kernelRecorder().setOptions(o);
              }, py::arg("enable"));
 

@@ -31,6 +31,7 @@ void AADCT0LiveRiskKernel::setInputValue(size_t index, double value) {
         // setVal() is the write route (and the only one that notes the
         // dirty-write ledger on a partial-replay workspace).
         ws->setVal(market_inputs[index].second, value);
+        values_current = false;
     }
 }
 
@@ -42,6 +43,7 @@ std::vector<double> AADCT0LiveRiskKernel::runForward() const {
     // strategy — and the per-block state the runner used to hold now lives on
     // the WORKSPACE, which is why the workspace is passed per call.
     aadc_func->forward(*ws);
+    values_current = true;
     AADCDebugStop();
     std::vector<double> results;
     results.reserve(trade_outputs.size());
@@ -54,7 +56,21 @@ std::vector<double> AADCT0LiveRiskKernel::runForward() const {
 }
 
 void AADCT0LiveRiskKernel::runReverse(const std::vector<double>& outputSeeds) {
-    aadc_func->forward(*ws);
+    // PERF: the forward is a PRECONDITION, not part of the reverse. Trade-level
+    // risk calls this once per trade with only the seed changing between calls,
+    // so an unconditional forward re-priced the whole tape T times to produce
+    // bit-identical values T-1 of those times. Measured 92x scope-risk cost on
+    // a 200-trade tape (testdata/fxzero) before this guard.
+    //
+    // Still self-contained: a caller that never forwarded (or that wrote an
+    // input since) finds the flag clear and pays for the forward here, so the
+    // contract is unchanged — only the redundant repeats are gone.
+    if (!values_current) {
+        aadc_func->forward(*ws);
+        values_current = true;
+    }
+    // NOT guarded: the reverse walk ACCUMULATES into the input adjoint plane,
+    // so without this trade i+1's sensitivities would carry trade i's.
     ws->resetDiff();
     for (size_t i = 0; i < trade_outputs.size() && i < outputSeeds.size(); ++i) {
         double weight = (i < trade_weights.size()) ? trade_weights[i] : 1.0;

@@ -15,8 +15,14 @@ endif()
 if(MSVC)
     set(AADC_AVX2_FLAG /arch:AVX2)
     add_compile_definitions(_USE_MATH_DEFINES BOOST_ALL_NO_LIB NOMINMAX)
-else()
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|i.86)$")
     set(AADC_AVX2_FLAG -mavx2)
+else()
+    # X86-ONLY. Set for every non-MSVC compiler, this stopped the build dead at
+    # the first QuantLib source file on Apple Silicon: clang rejects the flag
+    # outright ("unsupported option '-mavx2' for target 'arm64-apple-darwin'").
+    # aadc-ng is architecture-aware by itself; only this flag was not.
+    set(AADC_AVX2_FLAG "")
 endif()
 
 # NG PORT. Boost 1.84+ ships a `constexpr` ldexp path
@@ -144,6 +150,16 @@ if(MSVC)
 endif()
 target_compile_options(ore-aadc PRIVATE ${AADC_AVX2_FLAG})
 target_include_directories(ore-aadc PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_executable(per-trade-kernel-cost tools/per_trade_kernel_cost.cpp)
+target_link_libraries(per-trade-kernel-cost PRIVATE aadc_valuation_ore Boost::filesystem)
+target_compile_options(per-trade-kernel-cost PRIVATE ${AADC_AVX2_FLAG})
+target_include_directories(per-trade-kernel-cost PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+
+add_executable(liverisk-recording-bench tools/liverisk_recording_bench.cpp)
+target_link_libraries(liverisk-recording-bench PRIVATE aadc_valuation_ore Boost::filesystem)
+target_compile_options(liverisk-recording-bench PRIVATE ${AADC_AVX2_FLAG})
+target_include_directories(liverisk-recording-bench PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
 # ─── Tests ───────────────────────────────────────────────────────────────────
 option(BUILD_ORE_TESTS "Build ORE test executables" OFF)
