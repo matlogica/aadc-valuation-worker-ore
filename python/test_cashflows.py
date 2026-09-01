@@ -15,6 +15,7 @@ import pytest
 from aadc_ore_pricing import (
     AADCPricingWorker, OREConfig, CalculateOptions,
     CashflowDetail, FlowAmountField, TradeId, InMemoryResultStorage,
+    FLOW_FIELD_AMOUNT, FLOW_FIELD_PRESENT_VALUE_BASE, FLOW_FIELDS_DEFAULT,
 )
 
 FIXTURE = os.path.join(os.path.dirname(__file__), "..", "testdata", "fxzero")
@@ -349,3 +350,51 @@ def test_the_only_frozen_branch_is_the_known_isda_notional_one():
     assert "discountingfxforwardengine.cpp" in loc, loc
     assert "kind=5" in loc, loc
     assert "count=200" in loc, loc
+
+
+def test_masking_the_pv_field_is_flagged_as_not_reconciling():
+    """The reconcile flag must account for the FIELD MASK, not just the filters.
+
+    ORE-side counterpart of the mock backend's test of the same name.
+
+    PresentValueBase is only marked as a kernel output when the caller asks for
+    it. Mask it off and readFlowValue() has no output slot to read, so it falls
+    back to the value captured at recording time: sum(PV base) freezes while the
+    NPV moves with the market. The flag exists precisely so a caller can tell
+    that case from a genuine reconciliation break, and it was computed from the
+    past-flow filter and the per-trade cap only.
+    """
+    def run(mask):
+        cwd = os.getcwd()
+        os.chdir(FIXTURE)
+        try:
+            cfg = OREConfig(); cfg.from_ore_xml("ore.xml"); cfg.build()
+            w = AADCPricingWorker(cfg)
+            w.set_use_sim_market(True); w.set_continue_on_error(True)
+            w.set_recorder_verbose(False)
+            w.set_record_cashflows(True)
+            w.set_cashflow_fields(mask)
+            scope = w.register_aggregation_scope("DESK")
+            w.add_trades(open("Input/portfolio.xml").read(),
+                         np.array([scope.value], dtype=np.int64))
+        finally:
+            os.chdir(cwd)
+        calc(w, CashflowDetail.PER_FLOW)
+        return w, scope, np.array(w.get_cashflow_aggregates()["PartialCoverage"])
+
+    # full mask: PV base is an output, the report reconciles and says so
+    w, scope, partial = run(FLOW_FIELDS_DEFAULT)
+    assert not partial.any(), "complete report wrongly flagged partial"
+    pv = np.array(w.get_flow_values(FlowAmountField.PRESENT_VALUE_BASE)).sum()
+    assert pv == pytest.approx(w.get_price_by_scope(scope), rel=1e-9)
+
+    # Any masked-off summed column breaks reconciliation, and must be flagged.
+    # Not just the PV base: markField() early-returns for every cleared bit, so
+    # that column keeps its recording-time value and freezes while the NPV moves.
+    for mask, label in ((FLOW_FIELD_AMOUNT,             "Amount only"),
+                        (FLOW_FIELD_PRESENT_VALUE_BASE, "PV base only")):
+        _, _, partial = run(mask)
+        assert partial.all(), (
+            f"{label}: a summed column is masked off, but the report still "
+            f"claims it reconciles"
+        )

@@ -25,3 +25,11 @@ demo/*-run.ipynb
 
 # Jupyter checkpoint copies: stale duplicates of the real notebook
 .ipynb_checkpoints/
+
+# Out-of-tree build dirs used while benchmarking against multiple SDKs
+# Any out-of-source build dir. Named variants multiply fast (build-280,
+# build-tr, build-guardtest ...) and one of them landing in a commit is a
+# 4000-file diff.
+build-*/
+build-partial/
+build-253/

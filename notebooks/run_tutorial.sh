@@ -27,6 +27,34 @@ fi
 VENV="${ROOT}/.venv-jupyter"
 B="${ROOT}/build"
 
+# Boost, same discovery order as the SDK above: explicit env, then whatever the
+# build was actually configured with, then the dev-box default. It was pinned to
+# /opt/boost with no override, which is a path that exists on our machines and
+# on approximately no client machine -- and QuantLib needs >= 1.75, so the
+# system Boost is often not a usable fallback either.
+#
+# BOOST_ROOT only lands in CMakeCache.txt when the configurer passed -DBOOST_ROOT.
+# A client who lets CMake find Boost in config mode gets Boost_DIR and
+# Boost_INCLUDE_DIR instead and no BOOST_ROOT at all, so keying on BOOST_ROOT
+# alone silently falls back to the hardcoded path this is meant to remove.
+# Derive from whichever of the three the cache actually has.
+BOOST="${BOOST_ROOT:-}"
+if [ -z "$BOOST" ] && [ -f "${B}/CMakeCache.txt" ]; then
+    BOOST="$(sed -n 's|^BOOST_ROOT:[^=]*=\(.*\)|\1|p' "${B}/CMakeCache.txt" | head -1)"
+    # .../include -> ...
+    [ -n "$BOOST" ] || BOOST="$(sed -n 's|^Boost_INCLUDE_DIR:[^=]*=\(.*\)/include$|\1|p' \
+                                  "${B}/CMakeCache.txt" | head -1)"
+    # .../lib/cmake/Boost-1.82.0 -> ...
+    [ -n "$BOOST" ] || BOOST="$(sed -n 's|^Boost_DIR:[^=]*=\(.*\)/lib/cmake/Boost-[^/]*$|\1|p' \
+                                  "${B}/CMakeCache.txt" | head -1)"
+fi
+[ -n "$BOOST" ] || BOOST=/opt/boost
+[ -d "$BOOST/lib" ] || {
+    echo "Boost not found at ${BOOST}/lib" >&2
+    echo "  set it explicitly:  BOOST_ROOT=/path/to/boost $0 $*" >&2
+    echo "  QuantLib requires Boost >= 1.75." >&2
+    exit 1; }
+
 [ -d "$SDK/lib" ] || {
     echo "aadc-ng SDK not found at ${SDK:-<unset>}" >&2
     echo "" >&2
@@ -42,7 +70,7 @@ ls "${B}/python/"*.so >/dev/null 2>&1 || {
     exit 1; }
 
 # The four ORE .so directories plus boost; the loader needs all of them.
-export LD_LIBRARY_PATH="${SDK}/lib:/opt/boost/lib:${B}:${B}/3rdparty/ORE/QuantLib/ql:${B}/3rdparty/ORE/QuantExt/qle:${B}/3rdparty/ORE/OREData/ored:${B}/3rdparty/ORE/OREAnalytics/orea${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH="${SDK}/lib:${BOOST}/lib:${B}:${B}/3rdparty/ORE/QuantLib/ql:${B}/3rdparty/ORE/QuantExt/qle:${B}/3rdparty/ORE/OREData/ored:${B}/3rdparty/ORE/OREAnalytics/orea${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PYTHONPATH="${B}/python${PYTHONPATH:+:$PYTHONPATH}"
 unset AADC_FD_CHECK || true      # arms print marks; forces the interpreter
 

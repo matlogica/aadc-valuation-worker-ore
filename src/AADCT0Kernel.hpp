@@ -108,6 +108,22 @@ class AADCT0LiveRiskKernel {
         //! Run reverse (adjoint) pass with output seeds (for template compatibility)
         void runReverse(const std::vector<double>& outputSeeds);
 
+        //! Are the workspace VALUES current for the inputs last written?
+        /*! Cleared by setInputValue(), set by any forward drive. runReverse()
+            consults it so a per-trade risk loop pays for ONE forward, not one
+            per trade: between two seeds nothing writes a value, so the second
+            forward recomputes bit-identical numbers.
+
+            This is a VALUE-freshness flag only. It says nothing about adjoints
+            — runReverse() still resetDiff()s every call, because the reverse
+            walk ACCUMULATES into the input adjoint plane and trade i+1 would
+            otherwise inherit trade i's sensitivities.
+
+            `mutable` because runForward() is const: it mutates workspace state
+            through a shared_ptr regardless, so the flag is no less const than
+            the drive it tracks. */
+        mutable bool values_current = false;
+
         //! Get sensitivity of outputs w.r.t. a market input (after runReverse)
         double getSensitivity(size_t inputIndex) const;
 

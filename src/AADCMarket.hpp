@@ -277,7 +277,10 @@ private:
         }
     }
 
-    //! Convert YieldCurveType to string prefix
+protected:
+    //! Convert YieldCurveType to string prefix.
+    //! protected, not private: ThinRecordingMarket derives from this class and
+    //! builds the same curve ids.
     static std::string yieldCurveTypeName(YieldCurveType type) {
         switch (type) {
             case YieldCurveType::Discount: return "Discount";

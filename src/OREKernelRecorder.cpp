@@ -5,12 +5,18 @@
 #include "OREKernelRecorder.hpp"
 #include "OREConfig.hpp"
 #include "AADCMarket.hpp"
+#include "ThinRecordingMarket.hpp"
 #include <AADCPricingWorkerT.hpp>
 #include <chrono>
 
 #include <aadc/computeblocks/KernelRunner.hpp>
 
 #include <ql/errors.hpp>
+#include <orea/app/portfolioanalyser.hpp>
+#include <aadcNG/ComputeBlocks.h>
+#include <deque>
+#include <optional>
+#include <set>
 
 #include <iostream>
 #include <sstream>
@@ -41,6 +47,43 @@ OREKernelRecorder::record(const QuantLib::ext::shared_ptr<ore::data::Portfolio>&
     return recordImpl(portfolio->trades());
 }
 
+void OREKernelRecorder::warmMarketForThinRecording() {
+    if (marketWarmed_) return;
+    marketWarmed_ = true;
+
+    QL_REQUIRE(!idouble::isRecording(),
+               "warmMarketForThinRecording: must run OUTSIDE a recording session");
+
+    auto mkt = config_->market();
+    QL_REQUIRE(mkt, "warmMarketForThinRecording: no market built");
+
+    // Touch one discount factor per configured discount curve. TodaysMarket is
+    // lazy, so this is what actually runs each bootstrap; doing it here means it
+    // happens ONCE, off tape, instead of on the first trade's tape.
+    auto tmp = config_->todaysMarketParams();
+    size_t warmed = 0, failed = 0;
+    if (tmp) {
+        for (const auto& config : {std::string(Market::defaultConfiguration)}) {
+            for (const auto& [ccy, _] :
+                 tmp->mapping(ore::data::MarketObject::DiscountCurve, config)) {
+                try {
+                    auto h = mkt->discountCurve(ccy);
+                    if (!h.empty()) { (void)h->discount(1.0, true); ++warmed; }
+                } catch (const std::exception&) {
+                    // A curve that cannot build is not fatal here: no trade that
+                    // needs it could have priced anyway, and ThinDiscountCurve
+                    // still refuses to record a live one.
+                    ++failed;
+                }
+            }
+        }
+    }
+    if (options_.verbose)
+        std::cout << options_.context << ": warmed " << warmed
+                  << " discount curves off-tape (" << failed << " unavailable)"
+                  << std::endl;
+}
+
 QuantLib::ext::shared_ptr<AADCT0LiveRiskKernel>
 OREKernelRecorder::record(OREPortfolioParser& parser) {
     QL_REQUIRE(parser.hasParsedPortfolio(), "OREKernelRecorder::record: no portfolio parsed");
@@ -49,7 +92,64 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
     // This creates a new TodaysMarket (cheap in lazy mode) so that curve/vol
     // construction happens during recording, allowing AADCLoader to mark quotes.
 
-    config_->resetMarketForRecording();
+    if (options_.useThinMarket) {
+        // NO per-record reset. The whole point is that the market is built once
+        // and reused, so nothing curve-shaped is rebuilt per trade.
+        //
+        // TodaysMarket is LAZY, so it must be forced to build BEFORE recording
+        // starts — otherwise the first trade's DF request would bootstrap the
+        // curve live on its tape, which ThinDiscountCurve rejects by design.
+        warmMarketForThinRecording();
+    } else {
+        config_->resetMarketForRecording();
+    }
+
+    // ── Which risk factors does this portfolio actually touch? ───────────
+    // MUST happen BEFORE startRecording(). PortfolioAnalyser builds the
+    // portfolio against a DependencyMarket, and QuantLib Real is idouble — a
+    // build inside the recording session would tape every operation of that
+    // throwaway pricing run onto the kernel.
+    //
+    // The copy is not optional either: Portfolio::build() installs instruments
+    // on the trades, so handing the analyser the parser's own portfolio would
+    // leave it built against the FAKE market. Round-trip through XML to get an
+    // independent instance.
+    usedRiskFactors_.clear();
+    haveUsedRiskFactors_ = false;
+    if (options_.filterUnusedMarketInputs && options_.useSimMarket) {
+        try {
+            auto pfCopy = QuantLib::ext::make_shared<ore::data::Portfolio>();
+            pfCopy->fromXMLString(parser.portfolio()->toXMLString());
+
+            auto fallbackConfig = config_->iborFallbackConfig()
+                ? config_->iborFallbackConfig()
+                : QuantLib::ext::make_shared<IborFallbackConfig>(IborFallbackConfig::defaultConfig());
+
+            ore::analytics::PortfolioAnalyser pa(
+                pfCopy, config_->pricingEngineData(), config_->baseCurrency(),
+                config_->curveConfigs(), config_->refDataManager(), fallbackConfig);
+
+            usedRiskFactors_ = pa.riskFactors();
+            haveUsedRiskFactors_ = true;
+
+            if (options_.verbose) {
+                size_t nCurves = 0;
+                for (const auto& [kt, names] : usedRiskFactors_) nCurves += names.size();
+                std::cout << options_.context << ": PortfolioAnalyser found "
+                          << nCurves << " referenced curves across "
+                          << usedRiskFactors_.size() << " risk factor types"
+                          << std::endl;
+            }
+        } catch (const std::exception& e) {
+            // FAIL OPEN. A tape that marks too much is merely slow; a tape that
+            // marks too little reports a silent zero sensitivity.
+            std::cout << options_.context
+                      << ": PortfolioAnalyser failed (" << e.what()
+                      << ") — marking the full SimMarket universe" << std::endl;
+            usedRiskFactors_.clear();
+            haveUsedRiskFactors_ = false;
+        }
+    }
 
     auto res = QuantLib::ext::make_shared<AADCT0LiveRiskKernel>();
     res->aadc_func = QuantLib::ext::make_shared<aadc::AADCFunctions<__m256d>>();
@@ -90,7 +190,13 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
     // rows appear and match native ORE's bump-and-revalue deltas to
     // 0.004%-0.082%, and the FX delta is corrected from -1131.91 to +8467.58
     // (ORE FD 8383.05 with gamma -169.35 => delta + gamma/2 = 8382.90, 0.002%).
-    registry.task = options_.useSimMarket ? AADCTaskT0Pricing : AADCTaskIncrementalPricing;
+    // Thin-market recording uses T0Pricing for the same reason SimMarket does:
+    // it must keep the discount(Date) hook OFF. ThinDiscountCurve marks the DF
+    // itself, and the hook would re-mark an already-marked value — which SPLITS
+    // it onto a fresh slot and orphans the chain (see the note above).
+    registry.task = (options_.useSimMarket || options_.useThinMarket)
+                        ? AADCTaskT0Pricing
+                        : AADCTaskIncrementalPricing;
     registry.aadc_kernel = res->aadc_func;
 
     // Market used for FX conversion during pricing
@@ -153,10 +259,20 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
             res->print_input_names.reserve(simMarket->simData().size() + 8);
             res->print_input_varidx.reserve(simMarket->simData().size() + 8);
             size_t nSimInputs = 0;
+            size_t nSkippedInputs = 0;
+
             for (const auto& [rfKey, quote] : simMarket->simData()) {
+                // Leave a quote no trade on this tape references as a passive
+                // double: the spreaded curve above it then constant-folds, and
+                // the sensitivity that disappears was structurally zero.
+                if (haveUsedRiskFactors_ && !riskFactorIsUsed(rfKey)) {
+                    ++nSkippedInputs;
+                    continue;
+                }
                 std::ostringstream oss;
                 oss << rfKey;
                 std::string name = oss.str();
+
                 Real val = quote->value();
                 val = aadcRegisterMarketInput(val, name, AADCInputQuote, 0.0);
                 // A1a: markAsPrint so the FD_CHECK harness can bump this slot
@@ -174,12 +290,16 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
                 quote->setValue(val);
                 nSimInputs++;
             }
-
+            // Close the last curve block BEFORE the trades are priced, so the
+            // pricing does not land inside one curve's segment.
             auto t2 = std::chrono::steady_clock::now();
             if (options_.verbose)
                 std::cout << options_.context << ": Marked " << nSimInputs
-                          << " SimMarket spread quotes as AADC inputs ("
-                          << std::chrono::duration<double>(t2-t1).count() << "s)" << std::endl;
+                          << " SimMarket spread quotes as AADC inputs"
+                          << (nSkippedInputs ? " (skipped " + std::to_string(nSkippedInputs)
+                                                 + " unreferenced)" : "")
+                          << " (" << std::chrono::duration<double>(t2-t1).count()
+                          << "s)" << std::endl;
 
             // Build EngineFactory with SimMarket for portfolio pricing
             auto aadcSimMarket = QuantLib::ext::make_shared<AADCMarket>(simMarket);
@@ -204,6 +324,32 @@ OREKernelRecorder::record(OREPortfolioParser& parser) {
             simMarket_ = simMarket;
             pricingMarket = simMarket;
             useSimMarketFx = true;
+        } else if (options_.useThinMarket) {
+            // THIN path. The market was built once, outside recording, and is
+            // passive; ThinRecordingMarket turns each DF request into exactly
+            // one marked input and records no curve at all.
+            //
+            // The market and the EngineFactory are built ONCE and reused: they
+            // do not depend on the trade, and rebuilding the factory per trade
+            // was the dominant remaining cost. Only the MARKED VALUES are
+            // per-tape, and those are dropped here.
+            if (!thinEngineFactory_) {
+                auto fallbackConfig = config_->iborFallbackConfig()
+                    ? config_->iborFallbackConfig()
+                    : QuantLib::ext::make_shared<IborFallbackConfig>(IborFallbackConfig::defaultConfig());
+
+                thinMarket_ = QuantLib::ext::make_shared<ThinRecordingMarket>(config_->market());
+                thinEngineFactory_ = QuantLib::ext::make_shared<EngineFactory>(
+                    config_->pricingEngineData(), thinMarket_,
+                    config_->marketConfigurations(), config_->refDataManager(),
+                    fallbackConfig);
+            }
+            // A cached idouble belongs to the tape that marked it; carrying one
+            // into a new recording would reference a slot on a dead tape.
+            thinMarket_->clearTapeState();
+
+            parser.buildWithFactory(thinEngineFactory_, options_.context);
+            pricingMarket = thinMarket_;
         } else {
             // Default path: build trades with TodaysMarket engine factory
             if (!parser.isBuilt()) {
@@ -523,9 +669,16 @@ void OREKernelRecorder::recordCashflowsForTrades(
     // A per-trade cap drops rows the NPV still contains, and a trade whose
     // cashflows() throws still PRICED -- its NPV is in the total while it
     // contributes no rows. Both break the correspondence in the other direction.
+    // The field mask belongs here too, and must cover EVERY summed field, not
+    // just the PV base. markField() early-returns for any cleared bit, leaving
+    // no output slot, so readFlowValue() falls back to the recording value and
+    // that column freezes while the NPV moves. Masking PVB alone still left
+    // Amount and PresentValue frozen under a "clean" flag.
     kernel->cashflows_reconcile =
         !options_.includePastCashflows && options_.maxCashflowsPerTrade == 0 &&
-        nFailed == 0;
+        nFailed == 0 &&
+        (options_.cashflowFields & aadc_liverisk::FlowFieldsDefault) ==
+            aadc_liverisk::FlowFieldsDefault;
     lastCashflowFailures_ = nFailed;
     lastCashflowCount_ = kernel->cashflow_meta.size();
 

@@ -11,8 +11,13 @@
 #include "AADCT0Kernel.hpp"
 #include "OREPortfolioParser.hpp"
 #include "AADCScenarioSimMarket.hpp"
+#include "ThinRecordingMarket.hpp"
+#include <ored/portfolio/enginefactory.hpp>
 
 #include <ored/portfolio/portfolio.hpp>
+#include <orea/scenario/scenario.hpp>   // RiskFactorKey
+#include <map>
+#include <set>
 
 #include <ql/shared_ptr.hpp>
 
@@ -82,6 +87,41 @@ public:
 
         //! Passed straight to Trade::cashflows(..., includePastCashflows).
         bool includePastCashflows = false;
+
+        //! Mark ONLY the SimMarket quotes this portfolio actually depends on.
+        /*! The SimMarket risk-factor universe comes from simmarket.xml and is
+            sized for the whole desk, not for the trades on THIS tape. Marking
+            all of it makes every unused pillar a live tape leaf, which costs a
+            setInputValue() per kernel per calculate(), a getSensitivity() read
+            per trade, and keeps an otherwise constant-foldable curve alive.
+            Measured on testdata/fxzero: 36 of 106 marked inputs carried any
+            sensitivity at all; on testdata/irswap, 42 of 71.
+
+            When true, ore::analytics::PortfolioAnalyser builds a THROWAWAY copy
+            of the portfolio against a DependencyMarket to learn which
+            (KeyType, name) curves are referenced, and the marking loop skips
+            the rest — they stay passive doubles, so prices are unchanged and
+            only the sensitivities that were structurally zero disappear.
+
+            Filtering is at CURVE granularity ((keytype, name)); every pillar of
+            a referenced curve is still marked. If the analysis throws for any
+            reason the recorder falls back to marking everything, because an
+            over-broad tape is slow while an under-broad one is silently wrong. */
+        bool filterUnusedMarketInputs = false;
+
+        //! Record against ThinRecordingMarket: DFs are the kernel inputs.
+        /*! The real market is built ONCE, outside recording, and stays passive.
+            A trade's DF requests are evaluated against it OFF TAPE and only the
+            resulting scalars are marked. No curve, bootstrap or interpolation is
+            recorded, so a tape holds the trade's own maths and nothing else.
+
+            Sensitivities then come out w.r.t. TRADE DISCOUNT FACTORS. Mapping
+            those back to market quotes is a separate dDF/dQuote Jacobian applied
+            downstream — deliberately off the trade tape.
+
+            Mutually exclusive with useSimMarket. */
+        bool useThinMarket = false;
+
 
         //! Which amounts to mark (FlowFieldAmount | FlowFieldPresentValue | ...).
         uint8_t cashflowFields = aadc_liverisk::FlowFieldsDefault;
@@ -169,6 +209,36 @@ private:
         const QuantLib::ext::shared_ptr<AADCT0LiveRiskKernel>& kernel,
         OREPortfolioParser& parser,
         const QuantLib::ext::shared_ptr<ore::data::Market>& pricingMarket);
+
+    //! Force the lazy TodaysMarket to bootstrap OUTSIDE any recording session.
+    /*! Idempotent and cheap after the first call. Touching one discount factor
+        per configured discount curve is enough to trigger each curve's build;
+        anything still lazy afterwards would build on a trade's tape, which
+        ThinDiscountCurve refuses rather than silently records. */
+    void warmMarketForThinRecording();
+    bool marketWarmed_ = false;
+
+    //! Built ONCE and reused across records. Rebuilding an EngineFactory per
+    //! trade was measured to dominate thin-path recording; the market and the
+    //! factory do not depend on the trade, only the marked values do, and those
+    //! are cleared per tape via ThinRecordingMarket::clearTapeState().
+    QuantLib::ext::shared_ptr<ThinRecordingMarket> thinMarket_;
+    QuantLib::ext::shared_ptr<ore::data::EngineFactory> thinEngineFactory_;
+
+    //! Curves the last analysed portfolio referenced, as (KeyType -> names).
+    //! Only meaningful when haveUsedRiskFactors_; empty-and-false means "mark
+    //! everything", which is the safe direction.
+    std::map<ore::analytics::RiskFactorKey::KeyType, std::set<std::string>> usedRiskFactors_;
+    bool haveUsedRiskFactors_ = false;
+
+    //! Is this SimMarket quote one the portfolio actually reads?
+    /*! Curve granularity: RiskFactorKey is (keytype, name, index), and the
+        analyser reports (keytype -> names), so every pillar of a referenced
+        curve matches and no pillar of an unreferenced one does. */
+    bool riskFactorIsUsed(const ore::analytics::RiskFactorKey& k) const {
+        auto it = usedRiskFactors_.find(k.keytype);
+        return it != usedRiskFactors_.end() && it->second.count(k.name) > 0;
+    }
 
     //! Rows captured in the last record() call
     size_t lastCashflowCount_ = 0;
