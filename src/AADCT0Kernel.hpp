@@ -108,6 +108,25 @@ class AADCT0LiveRiskKernel {
         //! Run reverse (adjoint) pass with output seeds (for template compatibility)
         void runReverse(const std::vector<double>& outputSeeds);
 
+        //! Install compiled kernels on this (stopped) tape. Idempotent.
+        /*! Called by AADCPricingWorkerT when a trade batch SEALS -- the kernel
+            is immutable once recorded, so a full batch will never grow and is
+            worth compiling.
+
+            compile()'s own default is CAADNG_Backend_CScalarF64, which emits C
+            and shells out to cc/as + dlopen per segment. Measured at 200
+            kernels: 0.10s to install the JIT against 110s for the C backend,
+            bitwise identical results either way (aadc-ng#745).
+
+            But the scalar JIT ids must NOT be hardcoded (aadc-ng#659) -- they
+            are arch-paired and the wrong one is not symmetric: 16 on aarch64
+            installs ZERO segments silently. A negative `backend`, the default,
+            asks hostScalarJitBackend() for the id native to the running host
+            (x86-64+AVX2 -> BinX64ScalarF64, aarch64 -> BinArm64ScalarF64,
+            anything else INCLUDING pre-AVX2 x86-64 -> CScalarF64). Every value
+            it can return dispatches on the ScalarF64 workspace we already use. */
+        aadc_liverisk::CompileStats compileKernel(int backend = -1);
+
         //! Are the workspace VALUES current for the inputs last written?
         /*! Cleared by setInputValue(), set by any forward drive. runReverse()
             consults it so a per-trade risk loop pays for ONE forward, not one

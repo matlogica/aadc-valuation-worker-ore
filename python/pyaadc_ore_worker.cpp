@@ -251,6 +251,74 @@ py::class_<Worker> bind_worker(py::module_& m, const char* workerName,
         .def("calculate", &Worker::calculate,
              py::arg("options") = CalculateOptions{})
 
+        // Threads for the per-kernel replay phases (forward + both reverses).
+        // 1 (serial) unless set; 0 = as many as the hardware reports.
+        // Per-add_trades progress chatter. OFF by default -- it was three
+        // unconditional cout lines per call, 450k lines when loading 1.5M
+        // trades in batches of ten.
+        .def("set_verbose", &Worker::setVerbose, py::arg("enable"))
+        .def("get_verbose", &Worker::verbose)
+
+        .def("set_risk_thread_count", &Worker::setRiskThreadCount, py::arg("n"))
+        .def("get_risk_thread_count", &Worker::riskThreadCount)
+
+        // Incremental recording: trades per kernel. 1 (record every call)
+        // unless set. Above 1, add_trades returns ids only on the call that
+        // closes a batch; calculate() flushes first.
+        // Seal-and-compile: a FULL batch gets compiled kernels; a partial
+        // tail stays interpreted. Backend defaults to the scalar JIT.
+        .def("set_compile_sealed_kernels", &Worker::setCompileSealedKernels, py::arg("enable"))
+        .def("set_pnl_baselines",
+             [](Worker& w, PnlBaselineKind kind, py::array_t<int64_t> ids,
+                py::array_t<double> pv) {
+                 auto i = ids.template unchecked<1>();
+                 auto v = pv.template unchecked<1>();
+                 std::vector<TradeId> t; t.reserve(i.shape(0));
+                 for (py::ssize_t k = 0; k < i.shape(0); ++k) t.emplace_back(i(k));
+                 std::vector<double> b(v.data(0), v.data(0) + v.shape(0));
+                 w.setPnlBaselines(kind, t, b);
+             }, py::arg("kind"), py::arg("trade_ids"), py::arg("pv_base"),
+             "Supply reference marks (base ccy). Never re-priced.")
+        .def("set_capture_pnl_inception", &Worker::setCapturePnlInception, py::arg("enable"),
+             "Capture each new trade's NPV at add time as its reference mark. On by default.")
+        .def("capture_pnl_inception", &Worker::capturePnlInception)
+        .def("get_pnl_reference_mark", &Worker::getPnlReferenceMark, py::arg("trade_id"),
+             "The mark a trade's P&L is measured from: SOD baseline, else inception.")
+        .def("clear_pnl_baselines", &Worker::clearPnlBaselines, py::arg("kind"))
+        .def("pnl_baseline_count", &Worker::pnlBaselineCount, py::arg("kind"))
+        .def("get_pnl_aggregate", &Worker::getPnlAggregate, py::arg("scope_id"),
+             py::return_value_policy::copy)
+        .def("get_pnl_aggregates", [](const Worker& w) {
+                 py::list out;
+                 const auto& ids = w.getPnlScopeIds();
+                 auto aggs = w.getPnlAggregates();
+                 for (size_t i = 0; i < ids.size() && i < aggs.size(); ++i) {
+                     py::dict d;
+                     d["scope_id"]  = ids[i].value;
+                     d["current"]   = aggs[i].current;
+                     d["daily_pnl"] = aggs[i].dailyPnl;
+                     d["mtd_pnl"]   = aggs[i].mtdPnl;
+                     d["ytd_pnl"]   = aggs[i].ytdPnl;
+                     d["new_trade_pnl"] = aggs[i].newTradePnl;
+                     d["inception_pnl"] = aggs[i].inceptionPnl;
+                     d["trades_missing_baseline"] = aggs[i].tradesMissingBaseline;
+                     out.append(d);
+                 }
+                 return out;
+             }, "One dict per scope -- feed straight to pandas.DataFrame.")
+        .def("set_compile_backend", &Worker::setCompileBackend, py::arg("backend"))
+        .def("compiled_kernel_count", &Worker::compiledKernelCount)
+        .def("compiled_forward_segments", &Worker::compiledForwardSegments)
+        .def("compiled_reverse_segments", &Worker::compiledReverseSegments)
+
+        .def("set_trade_batch_size", &Worker::setTradeBatchSize, py::arg("n"))
+        .def("get_trade_batch_size", &Worker::tradeBatchSize)
+        .def("pending_trade_count", &Worker::pendingTradeCount)
+        .def("flush_pending_trades", [TradeIdArray](Worker& w) {
+            return ids_to_numpy<TradeId>(w.flushPendingTrades(), TradeIdArray);
+        })
+        .def("kernel_count", [](const Worker& w) { return w.getKernels().size(); })
+
         // Price results
         .def("get_price", &Worker::getPrice)
         .def("get_prices", [](const Worker& w) {
@@ -586,6 +654,26 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
     // Enums
     // ═══════════════════════════════════════════════════════════════════
 
+    py::enum_<PnlBaselineKind>(m, "PnlBaselineKind", py::module_local())
+        .value("START_OF_DAY", PnlBaselineKind::StartOfDay)
+        .value("MONTH_END",    PnlBaselineKind::MonthEnd)
+        .value("YEAR_END",     PnlBaselineKind::YearEnd);
+
+    py::class_<PnlAggregate>(m, "PnlAggregate", py::module_local())
+        .def_readonly("current",       &PnlAggregate::current)
+        .def_readonly("daily_pnl",     &PnlAggregate::dailyPnl)
+        .def_readonly("mtd_pnl",       &PnlAggregate::mtdPnl)
+        .def_readonly("ytd_pnl",       &PnlAggregate::ytdPnl)
+        .def_readonly("new_trade_pnl", &PnlAggregate::newTradePnl)
+        .def_readonly("inception_pnl", &PnlAggregate::inceptionPnl)
+        .def_readonly("trades_missing_baseline", &PnlAggregate::tradesMissingBaseline)
+        .def("__repr__", [](const PnlAggregate& a) {
+            return "<PnlAggregate current=" + std::to_string(a.current) +
+                   " daily=" + std::to_string(a.dailyPnl) +
+                   " new=" + std::to_string(a.newTradePnl) +
+                   " missing=" + std::to_string(a.tradesMissingBaseline) + ">";
+        });
+
     py::enum_<MarketInputType>(m, "MarketInputType", py::module_local())
         .value("DiscountFactor", MarketInputType::DiscountFactor)
         .value("Quote", MarketInputType::Quote)
@@ -621,6 +709,8 @@ PYBIND11_MODULE(aadc_ore_pricing, m) {
         .def_readwrite("trade_level_risk", &CalculateOptions::tradeLevelRisk)
         .def_readwrite("trade_level", &CalculateOptions::tradeLevel)
         .def_readwrite("store_sensitivities", &CalculateOptions::storeSensitivities)
+        .def_readwrite("compute_pnl", &CalculateOptions::computePnl)
+        .def_readwrite("store_pnl", &CalculateOptions::storePnl)
         .def_readwrite("calculation_id", &CalculateOptions::calculationId)
         .def_readwrite("cashflow_detail", &CalculateOptions::cashflowDetail)
         .def_readwrite("store_cashflows", &CalculateOptions::storeCashflows)

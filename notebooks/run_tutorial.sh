@@ -14,7 +14,12 @@ set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"   # .../upstream/notebooks
 ROOT="$(cd "${HERE}/.." && pwd)"                       # .../upstream
-NB="${HERE}/cashflow_tutorial.ipynb"
+# Which notebook, and which build tree. Both were hardcoded; a client with a
+# build dir that is not literally "build" (build-280, build-release, ...) or a
+# second notebook could not use this script at all.
+#   NOTEBOOK=trade_recording_perf.ipynb ./run_tutorial.sh
+#   BUILD_DIR=build-280               ./run_tutorial.sh
+NB="${HERE}/${NOTEBOOK:-cashflow_tutorial.ipynb}"
 # SDK location, in order of preference: an explicit AADCNG_SDK; then whatever the
 # existing build was configured with, so this just works after a build; then the
 # sibling-checkout convention. ${ROOT}/build is spelled out because B is assigned
@@ -25,7 +30,7 @@ if [ -z "$SDK" ] && [ -f "${ROOT}/build/CMakeCache.txt" ]; then
 fi
 [ -n "$SDK" ] || SDK="${ROOT}/../aadc-ng-sdk"
 VENV="${ROOT}/.venv-jupyter"
-B="${ROOT}/build"
+B="${ROOT}/${BUILD_DIR:-build}"
 
 # Boost, same discovery order as the SDK above: explicit env, then whatever the
 # build was actually configured with, then the dev-box default. It was pinned to
@@ -102,7 +107,7 @@ case "${1:---exec}" in
         exit 1
     fi
     echo
-    echo "JupyterLab on 0.0.0.0:${PORT} — open cashflow_tutorial.ipynb"
+    echo "JupyterLab on 0.0.0.0:${PORT} — open $(basename "$NB")"
     for ip in $(hostname -I 2>/dev/null); do echo "    http://${ip}:${PORT}/lab"; done
     echo "    http://127.0.0.1:${PORT}/lab"
     echo
